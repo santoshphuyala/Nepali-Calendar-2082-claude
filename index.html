@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#DC143C">
     <meta name="description" content="Complete Nepali Calendar 2082 with All Features">
     <title>नेपाली पात्रो 2082 - Complete</title>
+    <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAAA7AAAAOwBeShxvQAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAAAKNSURBVFiF7ZbPaxNBFMe/b2Y3m2yTNokWLYKCB0G8ePGgCAVB/wAvnvwD/Au8ePGqN/HgQRAvXvQieBAUxIsgCkoPBaWI1JZq06Rps9nN7rx5Hmyyu5s0qT2KBPMNA7Pz3vt+vvNm3iwB/3MxAAwBuA3gMYBBAL0A2gFUAfwE8BnAOwCvAGwdJ4A+AI8AXANQA1ABkAAQAAgBiAGcAXAZwGUAWwDeAPh+FAAvADwA8BBABYAKQABQAegAvACMI/wEgAUArwF8OgyAB+AdgHsAQgAygNgAHABdAE4BuABgFsAogDcAvh0EQAfwGcAVACaAFAAPQBuAXgDnAcwAmAIwAeAsgCUAHwCc2w/AA/ABwAyAGgAdgAdAO4AuAKMApgHMAbgB4BaAJQBT+wHwAngJ4DqADIA2ACaACQB3AMwDuAtgDsA0gLcALgFYPAiADuBT/sgNAAJAGEAfgH4AHY19DABfAPQ3ALQ2hF8H8BjALQBzAO4DuNEQfxnAOwDjDQCCeuANAEv54GsAPgJ4BmCt4Zg1AE8BfGoIMFkPvgPgff54A8BjNBX1DY8AbDQASC16M7Uy/AZAVfvEq/k5ADUAltoJGA1A6QBc9cAiAP8eAH5+TmmEr9YAGPXAngJQ7gHgUw6gWgNg1QNbAKL/AOBvzm8BqNQAOPXAIQDpfwBIs5YOoAwgqQeOAMj/BUCe43AApHWACv61AEl+DqBSByhlAJbtKKhtSEphIe5LkTwnhCg75xKArbaD1KMQx+UchHjw5MuzRwAW92txHAB61ljOpzudG+T6fJ/sd8xJ3zPdCFMNLr9YeQZgbW+IowJQAdwEcLX+KWwE0NJSqJWYl1dWnwNY3u3cowLoAHAFwJX658QPQLQDqAH4BmARwCaO+TX9G3wGVJjWl8gwAAAAAElFTkSuQmCC">
     
     <style>
@@ -71,8 +72,29 @@
             color: #e0e0e0;
         }
 
+        body.dark-mode .calendar-grid {
+            background: #1e1e1e;
+        }
+
         body.dark-mode .calendar-cell {
+            background: #1e1e1e;
             border-color: #333;
+        }
+
+        body.dark-mode .item-card,
+        body.dark-mode .summary-card,
+        body.dark-mode .modal,
+        body.dark-mode .drawer,
+        body.dark-mode .pin-btn,
+        body.dark-mode .stat-item,
+        body.dark-mode .stat-pill {
+            background: #1e1e1e;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .pin-screen h2,
+        body.dark-mode .date-bs {
+            color: #e0e0e0;
         }
 
         body.dark-mode .calendar-cell.today {
@@ -140,6 +162,22 @@
         .current-day {
             font-size: 14px;
             opacity: 0.9;
+        }
+
+        .current-date-display {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 4px;
+            font-size: 12px;
+        }
+
+        .bs-date-badge,
+        .ad-date-badge {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 2px 8px;
+            font-variant-numeric: tabular-nums;
         }
 
         .header-controls {
@@ -1284,6 +1322,19 @@
             }
         }
 
+        @media (max-width: 480px) {
+            .calendar-cell {
+                min-height: 52px;
+                border-radius: 6px;
+            }
+
+            .date-bs { font-size: 13px; }
+            .date-ad { font-size: 9px; }
+            .holiday-indicator { display: none; }
+            .summary-stats { grid-template-columns: repeat(3, 1fr); }
+            .header-title { font-size: 17px; }
+        }
+
         @media print {
             .app-header,
             .bottom-nav,
@@ -1291,7 +1342,209 @@
             .icon-btn {
                 display: none !important;
             }
+
+            .calendar-cell { break-inside: avoid; }
         }
+
+
+        /* ============================================
+           SECTION 24: BS DATE PICKER / CONVERTER / AGE
+           ============================================ */
+        .bs-picker { position: relative; }
+
+        .bs-picker-trigger {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: white;
+            color: var(--dark-text);
+            font-size: 14px;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .bs-picker-trigger.empty { color: var(--gray-text); }
+
+        .bs-picker-popup {
+            position: absolute;
+            z-index: 400;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            min-width: 260px;
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            padding: 12px;
+        }
+
+        .bs-picker-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .bs-picker-head select {
+            flex: 1;
+            padding: 6px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .bs-picker-head button {
+            border: none;
+            background: var(--light-bg);
+            border-radius: 6px;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .bs-picker-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 2px;
+            text-align: center;
+        }
+
+        .bs-picker-grid span.bs-dow {
+            font-size: 10px;
+            font-weight: bold;
+            color: var(--gray-text);
+            padding: 4px 0;
+        }
+
+        .bs-picker-grid button {
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            padding: 7px 0;
+            font-size: 13px;
+            cursor: pointer;
+            color: var(--dark-text);
+        }
+
+        .bs-picker-grid button:hover { background: var(--light-bg); }
+        .bs-picker-grid button.today { border: 1px solid var(--primary-color); }
+        .bs-picker-grid button.selected { background: var(--primary-color); color: white; }
+        .bs-picker-grid button:disabled { opacity: .25; cursor: not-allowed; }
+
+        .bs-picker-foot {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 10px;
+            font-size: 12px;
+        }
+
+        .bs-picker-foot .ad-preview { color: var(--gray-text); }
+
+        body.dark-mode .bs-picker-popup,
+        body.dark-mode .bs-picker-trigger { background: #1e1e1e; color: #e0e0e0; }
+
+        .day-view-date {
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        body.dark-mode .day-view-date { background: #1e1e1e; }
+
+        .monthly-summary { margin-top: 16px; }
+
+        .summary-title {
+            font-size: 16px;
+            color: var(--primary-color);
+            margin-bottom: 12px;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+
+        body.dark-mode .summary-card { background: #1e1e1e; }
+
+        .summary-card h4 { font-size: 14px; margin-bottom: 10px; }
+
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 8px;
+            border-radius: 8px;
+            background: var(--light-bg);
+        }
+
+        .stat-label { font-size: 11px; color: var(--gray-text); }
+        .stat-value { font-size: 15px; font-weight: bold; }
+        .income-stat .stat-value { color: var(--success-color); }
+        .expense-stat .stat-value { color: var(--danger-color); }
+
+        .task-stats { display: flex; gap: 8px; margin-bottom: 8px; }
+
+        .stat-pill {
+            background: var(--light-bg);
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 12px;
+        }
+
+        .summary-list { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+
+        .summary-list .summary-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 6px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .categories-list .category-row { margin-bottom: 10px; font-size: 13px; }
+
+        .categories-list .category-row .category-head {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+
+
+        .app-footer {
+            margin-top: 16px;
+            padding: 16px 16px 90px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--gray-text);
+            border-top: 1px solid var(--border-color);
+        }
+
+        body.dark-mode .app-footer { color: #a0a0a0; border-color: #333; }
+
+        .app-footer a { color: var(--secondary-color); text-decoration: none; }
+
+        .app-footer .footer-links { margin-top: 6px; display: flex; gap: 8px; justify-content: center; }
 
         /* ============================================
            SECTION 23: ANIMATIONS
@@ -1365,6 +1618,8 @@
             </div>
         </div>
         <div class="header-controls">
+            <button class="icon-btn" onclick="window.showConverter()" title="BS ⇄ AD Converter">🔁</button>
+            <button class="icon-btn" onclick="window.showAgeCalculator()" title="Age Calculator">🎂</button>
             <button class="icon-btn" onclick="window.showSearch()" title="Search">🔍</button>
             <button class="icon-btn" onclick="window.goToToday()" title="Today">📍</button>
             <button class="icon-btn" onclick="window.showSettings()" title="Settings">⚙️</button>
@@ -1449,6 +1704,17 @@
                 <div id="topCategoriesList" class="categories-list"></div>
             </div>
         </div>
+    </div>
+
+    <!-- YEAR VIEW -->
+    <div id="yearView" class="hidden">
+        <div id="yearViewContent"></div>
+    </div>
+
+    <!-- DAY VIEW -->
+    <div id="dayView" class="hidden">
+        <div id="dayViewDate" class="day-view-date"></div>
+        <div id="dayViewEvents" class="day-view-events"></div>
     </div>
 </div>
         </main>
@@ -1588,6 +1854,8 @@
                         <button class="btn btn-primary" onclick="window.showTemplatesModal(); window.closeSettings();">⚡ Templates</button>
                         <button class="btn btn-primary" onclick="window.showDashboard(); window.closeSettings();">📊 Dashboard</button>
                         <button class="btn btn-primary" onclick="window.showBirthdayModal(); window.closeSettings();">🎂 Birthdays</button>
+                        <button class="btn btn-primary" onclick="window.showConverter(); window.closeSettings();">🔁 BS ⇄ AD Converter</button>
+                        <button class="btn btn-primary" onclick="window.showAgeCalculator(); window.closeSettings();">🎂 Age Calculator</button>
                     </div>
                 </div>
 
@@ -1658,11 +1926,7 @@
                 </div>
                 <div class="form-group">
                     <label>Date (BS)</label>
-                    <div style="display:flex; gap:8px;">
-                        <input type="number" id="holidayYear" placeholder="Year" style="flex:1; padding: 10px; border: 1px solid var(--border-color); border-radius: 8px;">
-                        <input type="number" id="holidayMonth" placeholder="Month" style="flex:1; padding: 10px; border: 1px solid var(--border-color); border-radius: 8px;">
-                        <input type="number" id="holidayDay" placeholder="Day" style="flex:1; padding: 10px; border: 1px solid var(--border-color); border-radius: 8px;">
-                    </div>
+                    <div id="holidayPicker"></div>
                 </div>
                 <button class="btn btn-primary" onclick="window.addHoliday()" style="width:100%;">Add Holiday</button>
                 
@@ -1895,17 +2159,13 @@
                             <option value="yearly">Yearly</option>
                         </select>
                     </div>
-                    <div class="form-group">
+                    <div class="form-group" id="recurringDayGroup">
                         <label>Day of Month (for monthly)</label>
                         <input type="number" id="recurringDay" min="1" max="30" placeholder="1">
                     </div>
                     <div class="form-group">
                         <label>Start Date (BS)</label>
-                        <div style="display:flex; gap:8px;">
-                            <input type="number" id="recurringStartYear" placeholder="2082" style="flex:1;">
-                            <input type="number" id="recurringStartMonth" placeholder="1" style="flex:1;">
-                            <input type="number" id="recurringStartDay" placeholder="1" style="flex:1;">
-                        </div>
+                        <div id="recurringStartPicker"></div>
                     </div>
                     <button type="submit" class="btn btn-primary">Add Recurring</button>
                 </form>
@@ -1931,11 +2191,7 @@
                     </div>
                     <div class="form-group">
                         <label>Birthday (BS)</label>
-                        <div style="display:flex; gap:8px;">
-                            <input type="number" id="birthdayYear" placeholder="2050" style="flex:1;">
-                            <input type="number" id="birthdayMonth" placeholder="1" style="flex:1;">
-                            <input type="number" id="birthdayDay" placeholder="1" style="flex:1;">
-                        </div>
+                        <div id="birthdayPicker"></div>
                     </div>
                     <div class="form-group">
                         <label>Relationship</label>
@@ -1955,6 +2211,85 @@
 
                 <h4 class="mt-2">Upcoming Birthdays</h4>
                 <div id="birthdaysList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BS <-> AD CONVERTER MODAL -->
+    <div class="modal-overlay" id="converterModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">🔁 BS ⇄ AD Date Converter</h2>
+                <button class="modal-close" onclick="window.closeConverterModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Direction</label>
+                    <select id="converterMode" onchange="window.swapConverterMode()">
+                        <option value="bs2ad">BS → AD</option>
+                        <option value="ad2bs">AD → BS</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="converterBsGroup">
+                    <label>BS Date</label>
+                    <div id="converterBsPicker"></div>
+                </div>
+
+                <div class="form-group hidden" id="converterAdGroup">
+                    <label>AD Date</label>
+                    <input type="date" id="converterAdInput">
+                </div>
+
+                <button class="btn btn-primary" style="width:100%;" onclick="window.runConversion()">Convert</button>
+
+                <div id="converterResult" class="mt-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AGE CALCULATOR MODAL -->
+    <div class="modal-overlay" id="ageModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">🎂 Age Calculator</h2>
+                <button class="modal-close" onclick="window.closeAgeModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Birth Date Calendar</label>
+                    <select id="ageInputCalendar" onchange="window.toggleAgeInputs()">
+                        <option value="bs">Birth date in BS</option>
+                        <option value="ad">Birth date in AD</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="ageBsGroup">
+                    <label>Birth Date (BS)</label>
+                    <div id="ageBsPicker"></div>
+                </div>
+
+                <div class="form-group hidden" id="ageAdGroup">
+                    <label>Birth Date (AD)</label>
+                    <input type="date" id="ageAdInput">
+                </div>
+
+                <div class="form-group">
+                    <label>Calculate age as of</label>
+                    <select id="ageAsOfMode" onchange="window.toggleAgeAsOf()">
+                        <option value="today">Today</option>
+                        <option value="custom">Another date (BS)</option>
+                    </select>
+                </div>
+
+                <div class="form-group hidden" id="ageAsOfGroup">
+                    <label>As-of Date (BS)</label>
+                    <div id="ageAsOfPicker"></div>
+                </div>
+
+                <button class="btn btn-primary" style="width:100%;" onclick="window.runAgeCalculation()">Calculate Age</button>
+
+                <div id="ageResult" class="mt-2"></div>
             </div>
         </div>
     </div>
@@ -1983,22 +2318,141 @@
         // SECTION 1: NEPALI DATE DATA
         // ============================================
         
+        // BS calendar month lengths (Bikram Sambat). Data range: 1975 - 2100 BS
+        // Verified against Nepal's official patro (nepali-datetime calendar table).
+        // NOTE: Never hand-edit these numbers. A wrong entry shifts every date
+        // conversion for all later years.
+        const NEPALI_CALENDAR_MIN_YEAR = 1975;
+        const NEPALI_CALENDAR_MAX_YEAR = 2100;
+
         const nepaliCalendarData = {
+            1975: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+            1976: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+            1977: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+            1978: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+            1979: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+            1980: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+            1981: [31, 31, 31, 32, 31, 31, 29, 30, 30, 29, 30, 30],
+            1982: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+            1983: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+            1984: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+            1985: [31, 31, 31, 32, 31, 31, 29, 30, 30, 29, 30, 30],
+            1986: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+            1987: [31, 32, 31, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+            1988: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+            1989: [31, 31, 31, 32, 31, 31, 29, 30, 30, 29, 30, 30],
+            1990: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+            1991: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 30],
+            1992: [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+            1993: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+            1994: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+            1995: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 30],
+            1996: [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+            1997: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+            1998: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+            1999: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+            2000: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+            2001: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+            2002: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+            2003: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+            2004: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+            2005: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+            2006: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+            2007: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+            2008: [31, 31, 31, 32, 31, 31, 29, 30, 30, 29, 29, 31],
+            2009: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+            2010: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+            2011: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+            2012: [31, 31, 31, 32, 31, 31, 29, 30, 30, 29, 30, 30],
+            2013: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+            2014: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+            2015: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+            2016: [31, 31, 31, 32, 31, 31, 29, 30, 30, 29, 30, 30],
+            2017: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+            2018: [31, 32, 31, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+            2019: [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+            2020: [31, 31, 31, 32, 31, 31, 30, 29, 30, 29, 30, 30],
+            2021: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+            2022: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 30],
+            2023: [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+            2024: [31, 31, 31, 32, 31, 31, 30, 29, 30, 29, 30, 30],
+            2025: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+            2026: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+            2027: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+            2028: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+            2029: [31, 31, 32, 31, 32, 30, 30, 29, 30, 29, 30, 30],
+            2030: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+            2031: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+            2032: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+            2033: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+            2034: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+            2035: [30, 32, 31, 32, 31, 31, 29, 30, 30, 29, 29, 31],
+            2036: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+            2037: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+            2038: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+            2039: [31, 31, 31, 32, 31, 31, 29, 30, 30, 29, 30, 30],
+            2040: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+            2041: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+            2042: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+            2043: [31, 31, 31, 32, 31, 31, 29, 30, 30, 29, 30, 30],
+            2044: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+            2045: [31, 32, 31, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+            2046: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+            2047: [31, 31, 31, 32, 31, 31, 30, 29, 30, 29, 30, 30],
+            2048: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+            2049: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 30],
+            2050: [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+            2051: [31, 31, 31, 32, 31, 31, 30, 29, 30, 29, 30, 30],
+            2052: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+            2053: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 30],
+            2054: [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+            2055: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+            2056: [31, 31, 32, 31, 32, 30, 30, 29, 30, 29, 30, 30],
+            2057: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+            2058: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+            2059: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+            2060: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+            2061: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+            2062: [31, 31, 31, 32, 31, 31, 29, 30, 29, 30, 29, 31],
+            2063: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+            2064: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+            2065: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+            2066: [31, 31, 31, 32, 31, 31, 29, 30, 30, 29, 29, 31],
+            2067: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+            2068: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+            2069: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+            2070: [31, 31, 31, 32, 31, 31, 29, 30, 30, 29, 30, 30],
+            2071: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+            2072: [31, 32, 31, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+            2073: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+            2074: [31, 31, 31, 32, 31, 31, 30, 29, 30, 29, 30, 30],
+            2075: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+            2076: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 30],
+            2077: [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+            2078: [31, 31, 31, 32, 31, 31, 30, 29, 30, 29, 30, 30],
+            2079: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
             2080: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 30],
             2081: [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
             2082: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
-            2083: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
-            2084: [31, 31, 31, 32, 31, 31, 29, 30, 30, 29, 30, 30],
-            2085: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
-            2086: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 30],
-            2087: [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
-            2088: [31, 31, 31, 32, 31, 31, 30, 29, 30, 29, 30, 30],
-            2089: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
-            2090: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 30]
+            2083: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+            2084: [31, 31, 32, 31, 31, 30, 30, 30, 29, 30, 30, 30],
+            2085: [31, 32, 31, 32, 30, 31, 30, 30, 29, 30, 30, 30],
+            2086: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 30, 30],
+            2087: [31, 31, 32, 31, 31, 31, 30, 29, 30, 30, 30, 30],
+            2088: [30, 31, 32, 32, 30, 31, 30, 30, 29, 30, 30, 30],
+            2089: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 30, 30],
+            2090: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 30, 30],
+            2091: [31, 31, 32, 31, 31, 31, 30, 30, 29, 30, 30, 30],
+            2092: [30, 31, 32, 32, 31, 30, 30, 30, 29, 30, 30, 30],
+            2093: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 30, 30],
+            2094: [31, 31, 32, 31, 31, 30, 30, 30, 29, 30, 30, 30],
+            2095: [31, 31, 32, 31, 31, 31, 30, 29, 30, 30, 30, 30],
+            2096: [30, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+            2097: [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 30, 30],
+            2098: [31, 31, 32, 31, 31, 31, 29, 30, 29, 30, 29, 31],
+            2099: [31, 31, 32, 31, 31, 31, 30, 29, 29, 30, 30, 30],
+            2100: [31, 32, 31, 32, 30, 31, 30, 29, 30, 29, 30, 30],
         };
-
-        const referenceBS = { year: 2081, month: 1, day: 1 };
-        const referenceAD = new Date(2024, 3, 13);
 
         const nepaliMonths = [
             'बैशाख', 'जेठ', 'असार', 'साउन', 'भदौ', 'असोज',
@@ -2013,71 +2467,148 @@
         const nepaliDays = ['आइतबार', 'सोमबार', 'मंगलबार', 'बुधबार', 'बिहिबार', 'शुक्रबार', 'शनिबार'];
         const nepaliDaysEng = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-        // ============================================
-        // SECTION 2: DATE CONVERSION FUNCTIONS
-        // ============================================
-        
+        // Anchor: BS 2000-01-01 == AD 1943-04-14 (weekday verified).
+        // BS 1975-01-01 is the first supported day; its AD equivalent is derived
+        // once from the anchor so conversions work in both directions.
+        const referenceBS = { year: 2000, month: 1, day: 1 };
+        const REFERENCE_AD_UTC = Date.UTC(1943, 3, 14);
+        const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+        const MIN_BS_ORDINAL = (function () {
+            let days = 0;
+            for (let y = NEPALI_CALENDAR_MIN_YEAR; y < referenceBS.year; y++) {
+                for (let m = 0; m < 12; m++) days += nepaliCalendarData[y][m];
+            }
+            return days; // days between BS 1975-01-01 and BS 2000-01-01
+        })();
+        const MIN_AD_UTC = REFERENCE_AD_UTC - MIN_BS_ORDINAL * MS_PER_DAY;
+
+        function isSupportedBsYear(year) {
+            return nepaliCalendarData[year] !== undefined;
+        }
+
+        // Number of days in a BS month (1-12). Never silently falls back to 30:
+        // a wrong month length corrupts every conversion after it.
+        function getDaysInNepaliMonth(year, month) {
+            const months = nepaliCalendarData[year];
+            if (!months || month < 1 || month > 12) {
+                throw new RangeError('Unsupported BS date: ' + year + '-' + month);
+            }
+            return months[month - 1];
+        }
+
+        function isValidBsDate(year, month, day) {
+            if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) return false;
+            if (!isSupportedBsYear(year)) return false;
+            if (month < 1 || month > 12) return false;
+            return day >= 1 && day <= nepaliCalendarData[year][month - 1];
+        }
+
+        // BS -> AD. Returns a local-midnight Date, which is what the UI expects.
+        function bsToAd(bsYear, bsMonth, bsDay) {
+            if (!isSupportedBsYear(bsYear)) {
+                throw new RangeError('Unsupported BS year: ' + bsYear +
+                    ' (supported ' + NEPALI_CALENDAR_MIN_YEAR + '-' + NEPALI_CALENDAR_MAX_YEAR + ')');
+            }
+            if (bsMonth < 1 || bsMonth > 12) {
+                throw new RangeError('Invalid BS month: ' + bsMonth);
+            }
+            if (bsDay < 1 || bsDay > getDaysInNepaliMonth(bsYear, bsMonth)) {
+                throw new RangeError('Invalid BS day: ' + bsYear + '-' + bsMonth + '-' + bsDay);
+            }
+
+            let totalDays = bsDay - 1;
+            for (let y = NEPALI_CALENDAR_MIN_YEAR; y < bsYear; y++) {
+                for (let m = 0; m < 12; m++) totalDays += nepaliCalendarData[y][m];
+            }
+            for (let m = 0; m < bsMonth - 1; m++) {
+                totalDays += nepaliCalendarData[bsYear][m];
+            }
+
+            const utc = new Date(MIN_AD_UTC + totalDays * MS_PER_DAY);
+            return new Date(utc.getUTCFullYear(), utc.getUTCMonth(), utc.getUTCDate());
+        }
+
+        // Non-throwing wrapper used by the UI layer.
+        function safeBsToAd(dateObj) {
+            if (!dateObj || typeof dateObj !== 'object') return null;
+            try {
+                return bsToAd(dateObj.year, dateObj.month, dateObj.day);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // AD -> BS. Uses UTC midnight internally so timezones / DST can never
+        // shift a day (the old code used local time and Math.floor).
         function adToBs(adDate) {
-            const diffTime = adDate - referenceAD;
-            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-            
-            let bsYear = referenceBS.year;
-            let bsMonth = referenceBS.month;
-            let bsDay = referenceBS.day + diffDays;
-            
-            while (bsDay > nepaliCalendarData[bsYear][bsMonth - 1]) {
-                bsDay -= nepaliCalendarData[bsYear][bsMonth - 1];
+            if (!(adDate instanceof Date) || isNaN(adDate.getTime())) {
+                throw new TypeError('adToBs expects a valid Date');
+            }
+            const utc = Date.UTC(adDate.getFullYear(), adDate.getMonth(), adDate.getDate());
+            let remaining = Math.round((utc - MIN_AD_UTC) / MS_PER_DAY);
+            if (remaining < 0) {
+                throw new RangeError('AD date is before the supported BS range');
+            }
+
+            let bsYear = NEPALI_CALENDAR_MIN_YEAR;
+            let bsMonth = 1;
+            while (true) {
+                const dim = getDaysInNepaliMonth(bsYear, bsMonth);
+                if (remaining < dim) break;
+                remaining -= dim;
                 bsMonth++;
                 if (bsMonth > 12) {
                     bsMonth = 1;
                     bsYear++;
-                }
-            }
-            
-            while (bsDay < 1) {
-                bsMonth--;
-                if (bsMonth < 1) {
-                    bsMonth = 12;
-                    bsYear--;
-                }
-                bsDay += nepaliCalendarData[bsYear][bsMonth - 1];
-            }
-            
-            return { year: bsYear, month: bsMonth, day: bsDay };
-        }
-
-        function bsToAd(bsYear, bsMonth, bsDay) {
-            let totalDays = 0;
-            
-            if (bsYear >= referenceBS.year) {
-                for (let y = referenceBS.year; y < bsYear; y++) {
-                    for (let m = 0; m < 12; m++) {
-                        totalDays += nepaliCalendarData[y][m];
+                    if (!isSupportedBsYear(bsYear)) {
+                        throw new RangeError('AD date is after the supported BS range');
                     }
                 }
-                for (let m = referenceBS.month - 1; m < bsMonth - 1; m++) {
-                    totalDays += nepaliCalendarData[bsYear][m];
-                }
-                totalDays += bsDay - referenceBS.day;
-            } else {
-                for (let y = bsYear; y < referenceBS.year; y++) {
-                    for (let m = 0; m < 12; m++) {
-                        totalDays -= nepaliCalendarData[y][m];
-                    }
-                }
-                for (let m = bsMonth - 1; m < referenceBS.month - 1; m++) {
-                    totalDays -= nepaliCalendarData[bsYear][m];
-                }
-                totalDays -= referenceBS.day - bsDay;
             }
-            
-            const resultDate = new Date(referenceAD);
-            resultDate.setDate(resultDate.getDate() + totalDays);
-            return resultDate;
+
+            return { year: bsYear, month: bsMonth, day: remaining + 1 };
         }
 
-        function getDaysInNepaliMonth(year, month) {
-            return nepaliCalendarData[year] ? nepaliCalendarData[year][month - 1] : 30;
+        // Date-only key, used for equality checks and cheap lookups.
+        function bsDateKey(dateObj) {
+            return dateObj ? dateObj.year + '-' + dateObj.month + '-' + dateObj.day : '';
+        }
+
+        function todayBS() {
+            try {
+                return adToBs(new Date());
+            } catch (e) {
+                return { year: NEPALI_CALENDAR_MAX_YEAR, month: 12, day: 30 };
+            }
+        }
+
+        // Whole-day difference between two BS dates (positive when toDate > fromDate).
+        function bsDaysBetween(fromDate, toDate) {
+            const from = bsToAd(fromDate.year, fromDate.month, fromDate.day);
+            const to = bsToAd(toDate.year, toDate.month, toDate.day);
+            return Math.round((Date.UTC(to.getFullYear(), to.getMonth(), to.getDate()) -
+                               Date.UTC(from.getFullYear(), from.getMonth(), from.getDate())) / MS_PER_DAY);
+        }
+
+        // Age in BS years / months / days (correct across month-length changes).
+        function getAgeBS(birthDate, asOfDate) {
+            const today = asOfDate || todayBS();
+            let years = today.year - birthDate.year;
+            let months = today.month - birthDate.month;
+            let days = today.day - birthDate.day;
+
+            if (days < 0) {
+                months--;
+                const prevMonth = today.month === 1 ? 12 : today.month - 1;
+                const prevYear = today.month === 1 ? today.year - 1 : today.year;
+                days += getDaysInNepaliMonth(prevYear, prevMonth);
+            }
+            if (months < 0) {
+                months += 12;
+                years--;
+            }
+            return { years: Math.max(years, 0), months, days };
         }
 
         function toNepaliNumber(num) {
@@ -2190,9 +2721,20 @@
             };
         }
 
+        let lastGeneratedId = 0;
+
+        // Date.now() alone collides when two items are created in the same
+        // millisecond (e.g. a bill auto-added right after a manual entry), and a
+        // duplicate id makes delete/complete hit the wrong record.
+        function generateId() {
+            const now = Date.now();
+            lastGeneratedId = now > lastGeneratedId ? now : lastGeneratedId + 1;
+            return lastGeneratedId;
+        }
+
         function addEntry(type, data) {
             const entry = {
-                id: Date.now(),
+                id: generateId(),
                 date: data.date,
                 ...data
             };
@@ -2227,7 +2769,7 @@
         // ============================================
         
         let currentView = 'month';
-        let currentBsDate = adToBs(new Date());
+        let currentBsDate = todayBS();
         let selectedDate = null;
         let currentDrawerTab = 'income';
         let currentTags = [];
@@ -2237,95 +2779,391 @@
         let searchFilter = 'all';
 
         // ============================================
+        // SECTION 5b: BS DATE PICKER (used everywhere)
+        // ============================================
+
+        // Every date in this app is BS, so native <input type="date"> (which is
+        // AD-only) is never used. Instead each field becomes a BS picker and the
+        // hidden value is stored as a plain {year, month, day} object.
+        const bsPickerState = {};
+
+        function formatBsDate(dateObj) {
+            if (!dateObj || !dateObj.year) return '';
+            return nepaliMonthsEng[dateObj.month - 1] + ' ' + dateObj.day + ', ' + dateObj.year +
+                ' BS  (' + nepaliMonths[dateObj.month - 1] + ' ' + toNepaliNumber(dateObj.day) + ')';
+        }
+
+        function formatAdForBs(dateObj) {
+            const ad = safeBsToAd(dateObj);
+            if (!ad) return '';
+            return ad.getFullYear() + '-' +
+                String(ad.getMonth() + 1).padStart(2, '0') + '-' +
+                String(ad.getDate()).padStart(2, '0');
+        }
+
+        /**
+         * Mounts a BS date picker.
+         * @param {HTMLElement} container  element to render into
+         * @param {Object} options { id, value, onChange, min, max, allowEmpty, placeholder }
+         */
+        function mountBsPicker(container, options) {
+            const opts = options || {};
+            const state = {
+                id: opts.id || ('bsPicker_' + Math.random().toString(36).slice(2)),
+                value: opts.value ? Object.assign({}, opts.value) : null,
+                view: opts.value ? { year: opts.value.year, month: opts.value.month }
+                                 : { year: todayBS().year, month: todayBS().month },
+                min: opts.min || { year: NEPALI_CALENDAR_MIN_YEAR, month: 1, day: 1 },
+                max: opts.max || { year: NEPALI_CALENDAR_MAX_YEAR, month: 12, day: 30 },
+                allowEmpty: opts.allowEmpty !== false,
+                placeholder: opts.placeholder || 'Select BS date',
+                onChange: opts.onChange || null,
+                open: false
+            };
+            bsPickerState[state.id] = state;
+            container.innerHTML = '<div class="bs-picker" data-picker-id="' + state.id + '"></div>';
+            container.__bsPickerId = state.id;
+            renderBsPicker(state.id);
+            return state.id;
+        }
+
+        function renderBsPicker(pickerId) {
+            const state = bsPickerState[pickerId];
+            if (!state) return;
+            const root = document.querySelector('[data-picker-id="' + pickerId + '"]');
+            if (!root) return;
+
+            const value = state.value;
+            const label = value ? formatBsDate(value) : state.placeholder;
+            let html = '<button type="button" class="bs-picker-trigger' + (value ? '' : ' empty') +
+                       '" onclick="window.toggleBsPicker(\'' + pickerId + '\')">' +
+                       '<span>' + label + '</span><span>📅</span></button>';
+
+            if (state.open) {
+                const y = state.view.year;
+                const m = state.view.month;
+                const daysInMonth = getDaysInNepaliMonth(y, m);
+
+                // Year + month selectors
+                let yearOpts = '';
+                for (let year = NEPALI_CALENDAR_MAX_YEAR; year >= NEPALI_CALENDAR_MIN_YEAR; year--) {
+                    yearOpts += '<option value="' + year + '"' + (year === y ? ' selected' : '') + '>' + year + '</option>';
+                }
+                let monthOpts = '';
+                nepaliMonthsEng.forEach((name, index) => {
+                    monthOpts += '<option value="' + (index + 1) + '"' + (index + 1 === m ? ' selected' : '') +
+                                 '>' + name + ' (' + nepaliMonths[index] + ')</option>';
+                });
+
+                html += '<div class="bs-picker-popup"><div class="bs-picker-head">' +
+                        '<button type="button" onclick="window.bsPickerNav(\'' + pickerId + '\',-1)">◀</button>' +
+                        '<select onchange="window.bsPickerSetView(\'' + pickerId + '\',\'year\',this.value)">' + yearOpts + '</select>' +
+                        '<select onchange="window.bsPickerSetView(\'' + pickerId + '\',\'month\',this.value)">' + monthOpts + '</select>' +
+                        '<button type="button" onclick="window.bsPickerNav(\'' + pickerId + '\',1)">▶</button>' +
+                        '</div><div class="bs-picker-grid">';
+
+                ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(dow => {
+                    html += '<span class="bs-dow">' + dow + '</span>';
+                });
+
+                const firstAd = bsToAd(y, m, 1);
+                for (let blank = 0; blank < firstAd.getDay(); blank++) {
+                    html += '<span></span>';
+                }
+
+                const today = todayBS();
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const isSelected = value && value.year === y && value.month === m && value.day === day;
+                    const isToday = today.year === y && today.month === m && today.day === day;
+                    const disabled = !isValidBsDate(y, m, day) ||
+                        bsDaysBetween(state.min, { year: y, month: m, day }) < 0 ||
+                        bsDaysBetween({ year: y, month: m, day }, state.max) < 0;
+                    html += '<button type="button" class="' + (isSelected ? 'selected ' : '') +
+                            (isToday ? 'today' : '') + '"' + (disabled ? ' disabled' : '') +
+                            ' onclick="window.bsPickerPick(\'' + pickerId + '\',' + y + ',' + m + ',' + day + ')">' +
+                            day + '</button>';
+                }
+                html += '</div>';
+
+                html += '<div class="bs-picker-foot"><button type="button" class="btn btn-sm btn-primary" ' +
+                        'onclick="window.bsPickerPick(\'' + pickerId + '\',' + today.year + ',' + today.month + ',' + today.day + ')">Today</button>' +
+                        '<span class="ad-preview">' + (value ? 'AD ' + formatAdForBs(value) : '') + '</span>' +
+                        (state.allowEmpty ? '<button type="button" class="btn btn-sm" ' +
+                        'onclick="window.bsPickerClear(\'' + pickerId + '\')">Clear</button>' : '<span></span>') +
+                        '</div></div>';
+            }
+
+            root.innerHTML = html;
+        }
+
+        function toggleBsPicker(pickerId) {
+            Object.keys(bsPickerState).forEach(key => {
+                if (key !== pickerId) bsPickerState[key].open = false;
+            });
+            const state = bsPickerState[pickerId];
+            state.open = !state.open;
+            Object.keys(bsPickerState).forEach(key => renderBsPicker(key));
+        }
+
+        function closeAllBsPickers() {
+            Object.keys(bsPickerState).forEach(key => {
+                if (bsPickerState[key].open) {
+                    bsPickerState[key].open = false;
+                    renderBsPicker(key);
+                }
+            });
+        }
+
+        function bsPickerNav(pickerId, direction) {
+            const state = bsPickerState[pickerId];
+            if (!state) return;
+            let month = state.view.month + direction;
+            let year = state.view.year;
+            if (month < 1) { month = 12; year--; }
+            if (month > 12) { month = 1; year++; }
+            if (!isSupportedBsYear(year)) return;
+            state.view = { year, month };
+            renderBsPicker(pickerId);
+        }
+
+        function bsPickerSetView(pickerId, part, rawValue) {
+            const state = bsPickerState[pickerId];
+            if (!state) return;
+            const num = parseInt(rawValue, 10);
+            if (part === 'year' && isSupportedBsYear(num)) state.view.year = num;
+            if (part === 'month' && num >= 1 && num <= 12) state.view.month = num;
+            renderBsPicker(pickerId);
+        }
+
+        function bsPickerPick(pickerId, year, month, day) {
+            const state = bsPickerState[pickerId];
+            if (!state || !isValidBsDate(year, month, day)) return;
+            state.value = { year, month, day };
+            state.view = { year, month };
+            state.open = false;
+            renderBsPicker(pickerId);
+            if (typeof state.onChange === 'function') state.onChange(state.value);
+        }
+
+        function bsPickerClear(pickerId) {
+            const state = bsPickerState[pickerId];
+            if (!state) return;
+            state.value = null;
+            state.open = false;
+            renderBsPicker(pickerId);
+            if (typeof state.onChange === 'function') state.onChange(null);
+        }
+
+        function getBsPickerValue(pickerId) {
+            const state = bsPickerState[pickerId];
+            return state ? (state.value ? Object.assign({}, state.value) : null) : null;
+        }
+
+        // Look up a mounted picker by the host element that contains it. This lets
+        // forms read dates exactly like they used to read input values.
+        function readBsPickerFrom(hostElement) {
+            if (!hostElement) return null;
+            const node = hostElement.querySelector('[data-picker-id]');
+            return node ? getBsPickerValue(node.getAttribute('data-picker-id')) : null;
+        }
+
+        // Field factory used by all forms. `id` keeps the old element id in a
+        // hidden input so existing handlers keep working.
+        function bsDateFieldHtml(id, label, value, extra) {
+            return '<div class="form-group">' +
+                   '<label>' + label + '</label>' +
+                   '<div id="' + id + '"></div>' +
+                   '</div>';
+        }
+
+        // Auto-upgrade: any numeric triple (year/month/day) that was used as a BS
+        // date entry becomes a single proper BS picker.
+        function upgradeBsDateFields(root) {
+            const scope = root || document;
+            scope.querySelectorAll('input[id$="Year"]').forEach(yearInput => {
+                const prefix = yearInput.id.slice(0, -4);
+                const monthInput = document.getElementById(prefix + 'Month');
+                const dayInput = document.getElementById(prefix + 'Day');
+                if (!monthInput || !dayInput || yearInput.dataset.bsUpgraded) return;
+
+                const row = yearInput.parentElement;
+                if (!row) return;
+                yearInput.dataset.bsUpgraded = '1';
+                monthInput.dataset.bsUpgraded = '1';
+                dayInput.dataset.bsUpgraded = '1';
+
+                const host = document.createElement('div');
+                host.id = prefix + 'Picker';
+                row.parentElement.insertBefore(host, row);
+                row.remove();
+
+                mountBsPicker(host, {
+                    value: null,
+                    allowEmpty: false,
+                    placeholder: 'Select date (BS)'
+                });
+            });
+        }
+
+        // Read a date from an upgraded field, falling back to the old raw inputs.
+        function mountBsDatePicker(hostId, value, allowEmpty, onChange) {
+            const host = document.getElementById(hostId);
+            if (!host) return null;
+            return mountBsPicker(host, {
+                value: value || null,
+                allowEmpty: allowEmpty === undefined ? false : allowEmpty,
+                onChange: onChange || null
+            });
+        }
+
+        // Mount every BS picker contained in `root` that is not mounted yet.
+        function mountDatePickersIn(root) {
+            const scope = root || document;
+            scope.querySelectorAll('[id$="Picker"]').forEach((host) => {
+                if (!host.__bsPickerId || !bsPickerState[host.__bsPickerId]) {
+                    mountBsPicker(host, { value: null, allowEmpty: false });
+                }
+            });
+        }
+
+        function readDateField(prefix) {
+            const host = document.getElementById(prefix + 'Picker');
+            if (host) {
+                const picked = readBsPickerFrom(host);
+                if (picked) return picked;
+            }
+            const y = document.getElementById(prefix + 'Year');
+            const m = document.getElementById(prefix + 'Month');
+            const d = document.getElementById(prefix + 'Day');
+            if (!y || !m || !d) return null;
+            const year = parseInt(y.value, 10);
+            const month = parseInt(m.value, 10);
+            const day = parseInt(d.value, 10);
+            if (!isValidBsDate(year, month, day)) return null;
+            return { year, month, day };
+        }
+
+        // ============================================
         // SECTION 6: CALENDAR RENDERING
         // ============================================
         
         function renderCalendar() {
-            if (currentView === 'month') {
-                renderMonthView();
-            } else if (currentView === 'year') {
-                renderYearView();
-            } else if (currentView === 'day') {
-                renderDayView();
+            try {
+                if (currentView === 'month') {
+                    renderMonthView();
+                } else if (currentView === 'year') {
+                    renderYearView();
+                } else if (currentView === 'day') {
+                    renderDayView();
+                }
+            } catch (error) {
+                console.error('Calendar render failed:', error);
+                showCalendarRangeWarning();
             }
             updateHeader();
+            renderMonthlySummary();
+        }
+
+        function showCalendarRangeWarning() {
+            const grid = document.getElementById('calendarGrid');
+            if (!grid) return;
+            grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">' +
+                '⚠️ This month is outside the supported BS range (' +
+                NEPALI_CALENDAR_MIN_YEAR + '–' + NEPALI_CALENDAR_MAX_YEAR + ').<br>' +
+                'Open Settings → Calendar Years to jump back into range.</div>';
         }
 
         function renderMonthView() {
             const grid = document.getElementById('calendarGrid');
             grid.innerHTML = '';
-            
+
             nepaliDaysEng.forEach(day => {
                 const cell = document.createElement('div');
                 cell.className = 'calendar-header-cell';
                 cell.textContent = day.substring(0, 3);
                 grid.appendChild(cell);
             });
-            
-            const firstDate = bsToAd(currentBsDate.year, currentBsDate.month, 1);
+
+            const year = currentBsDate.year;
+            const month = currentBsDate.month;
+
+            if (!isSupportedBsYear(year)) {
+                showCalendarRangeWarning();
+                return;
+            }
+
+            const firstDate = bsToAd(year, month, 1);
             const firstDay = firstDate.getDay();
-            const daysInMonth = getDaysInNepaliMonth(currentBsDate.year, currentBsDate.month);
-            
-            const prevMonth = currentBsDate.month === 1 ? 12 : currentBsDate.month - 1;
-            const prevYear = currentBsDate.month === 1 ? currentBsDate.year - 1 : currentBsDate.year;
-            const daysInPrevMonth = getDaysInNepaliMonth(prevYear, prevMonth);
-            
+            const daysInMonth = getDaysInNepaliMonth(year, month);
+
+            const prevMonth = month === 1 ? 12 : month - 1;
+            const prevYear = month === 1 ? year - 1 : year;
+            const daysInPrevMonth = isSupportedBsYear(prevYear)
+                ? getDaysInNepaliMonth(prevYear, prevMonth) : 30;
+
             for (let i = firstDay - 1; i >= 0; i--) {
                 const day = daysInPrevMonth - i;
                 grid.appendChild(createCalendarCell(prevYear, prevMonth, day, true));
             }
-            
+
             for (let day = 1; day <= daysInMonth; day++) {
-                grid.appendChild(createCalendarCell(currentBsDate.year, currentBsDate.month, day, false));
+                grid.appendChild(createCalendarCell(year, month, day, false));
             }
-            
-            const totalCells = grid.children.length - 7;
-            const remainingCells = 42 - totalCells - 7;
-            const nextMonth = currentBsDate.month === 12 ? 1 : currentBsDate.month + 1;
-            const nextYear = currentBsDate.month === 12 ? currentBsDate.year + 1 : currentBsDate.year;
-            
-            for (let day = 1; day <= remainingCells; day++) {
-                grid.appendChild(createCalendarCell(nextYear, nextMonth, day, true));
+
+            // Always render a complete 6x7 grid (42 day cells + 7 headers) so the
+            // month never jumps in height. The old code subtracted the weekday
+            // header row twice, which left the final row incomplete.
+            const nextMonth = month === 12 ? 1 : month + 1;
+            const nextYear = month === 12 ? year + 1 : year;
+            const nextMonthDays = isSupportedBsYear(nextYear) ? getDaysInNepaliMonth(nextYear, nextMonth) : 30;
+
+            let trailing = 42 - (grid.children.length - 7);
+            for (let nextDay = 1; nextDay <= trailing && nextDay <= nextMonthDays; nextDay++) {
+                grid.appendChild(createCalendarCell(nextYear, nextMonth, nextDay, true));
             }
         }
 
         function createCalendarCell(year, month, day, isOtherMonth) {
             const cell = document.createElement('div');
             cell.className = 'calendar-cell';
-            
+
             if (isOtherMonth) {
                 cell.classList.add('other-month');
             }
-            
-            const today = adToBs(new Date());
+
+            const today = todayBS();
             if (year === today.year && month === today.month && day === today.day) {
                 cell.classList.add('today');
             }
-            
-            const adDate = bsToAd(year, month, day);
-            if (adDate.getDay() === 6) {
+
+            const adDate = safeBsToAd({ year, month, day });
+            if (adDate && adDate.getDay() === 6) {
                 cell.classList.add('weekend');
             }
-            
-            const hasEvents = getEntriesForDate('income', {year, month, day}).length > 0 ||
-                             getEntriesForDate('expense', {year, month, day}).length > 0 ||
-                             getEntriesForDate('tasks', {year, month, day}).length > 0 ||
-                             getEntriesForDate('notes', {year, month, day}).length > 0;
-            
-            if (hasEvents) {
-                cell.classList.add('has-events');
+
+            if (isValidBsDate(year, month, day)) {
+                const hasEvents = getEntriesForDate('income', { year, month, day }).length > 0 ||
+                                 getEntriesForDate('expense', { year, month, day }).length > 0 ||
+                                 getEntriesForDate('tasks', { year, month, day }).length > 0 ||
+                                 getEntriesForDate('notes', { year, month, day }).length > 0;
+
+                if (hasEvents) {
+                    cell.classList.add('has-events');
+                }
             }
-            
+
             const bsDateDiv = document.createElement('div');
             bsDateDiv.className = 'date-bs';
             bsDateDiv.textContent = toNepaliNumber(day);
             cell.appendChild(bsDateDiv);
-            
+
             const adDateDiv = document.createElement('div');
             adDateDiv.className = 'date-ad';
-            adDateDiv.textContent = `${adDate.getDate()}/${adDate.getMonth() + 1}`;
+            adDateDiv.textContent = adDate
+                ? `${adDate.getDate()}/${adDate.getMonth() + 1}`
+                : '';
             cell.appendChild(adDateDiv);
-            
+
             const holiday = getHoliday(year, month, day);
             if (holiday) {
                 const holidayDiv = document.createElement('div');
@@ -2333,123 +3171,232 @@
                 holidayDiv.textContent = holiday.name;
                 cell.appendChild(holidayDiv);
             }
-            
+
             cell.onclick = () => openDrawer(year, month, day);
             return cell;
         }
 
         function renderYearView() {
             const content = document.getElementById('yearViewContent');
-            content.innerHTML = '<h2 style="text-align:center; color:var(--primary-color); margin-bottom:20px;">' + 
+            if (!content) return;
+
+            content.innerHTML = '<h2 style="text-align:center; color:var(--primary-color); margin-bottom:20px;">' +
                                toNepaliNumber(currentBsDate.year) + '</h2>';
-            
+
+            if (!isSupportedBsYear(currentBsDate.year)) {
+                content.innerHTML += '<div class="empty-state">This BS year is not in the calendar data.</div>';
+                return;
+            }
+
             const grid = document.createElement('div');
             grid.style.display = 'grid';
             grid.style.gridTemplateColumns = 'repeat(auto-fit, minmax(280px, 1fr))';
             grid.style.gap = '16px';
-            
+
             for (let month = 1; month <= 12; month++) {
                 const monthCard = document.createElement('div');
-                monthCard.style.cssText = 'background:white; padding:16px; border-radius:12px; box-shadow:var(--shadow); cursor:pointer;';
+                monthCard.style.cssText = 'background:var(--light-bg); padding:16px; border-radius:12px; box-shadow:var(--shadow); cursor:pointer;';
                 monthCard.onclick = () => {
                     currentBsDate.month = month;
                     switchView('month');
                 };
-                
+
                 const monthName = document.createElement('h3');
-                monthName.textContent = nepaliMonths[month - 1];
-                monthName.style.cssText = 'color:var(--primary-color); margin-bottom:12px;';
+                monthName.textContent = nepaliMonths[month - 1] + ' (' + nepaliMonthsEng[month - 1] + ')';
+                monthName.style.cssText = 'color:var(--primary-color); margin-bottom:12px; font-size:15px;';
                 monthCard.appendChild(monthName);
-                
+
+                // Mini month grid with the AD cross-reference for each day.
+                const daysInMonth = getDaysInNepaliMonth(currentBsDate.year, month);
+                const mini = document.createElement('div');
+                mini.style.cssText = 'display:grid; grid-template-columns:repeat(7,1fr); gap:2px; font-size:11px; text-align:center;';
+
+                ['S', 'M', 'T', 'W', 'T', 'F', 'S'].forEach(dow => {
+                    const head = document.createElement('span');
+                    head.style.cssText = 'font-weight:bold; color:var(--gray-text);';
+                    head.textContent = dow;
+                    mini.appendChild(head);
+                });
+
+                const firstDay = bsToAd(currentBsDate.year, month, 1).getDay();
+                for (let blank = 0; blank < firstDay; blank++) {
+                    mini.appendChild(document.createElement('span'));
+                }
+
+                const today = todayBS();
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const dayCell = document.createElement('span');
+                    dayCell.textContent = toNepaliNumber(day);
+                    dayCell.style.padding = '3px 0';
+                    dayCell.style.borderRadius = '4px';
+                    if (today.year === currentBsDate.year && today.month === month && today.day === day) {
+                        dayCell.style.background = 'var(--primary-color)';
+                        dayCell.style.color = 'white';
+                    }
+                    if (getHoliday(currentBsDate.year, month, day)) {
+                        dayCell.style.color = dayCell.style.color || 'var(--primary-color)';
+                        dayCell.style.fontWeight = 'bold';
+                    }
+                    mini.appendChild(dayCell);
+                }
+
+                monthCard.appendChild(mini);
                 grid.appendChild(monthCard);
             }
-            
+
             content.appendChild(grid);
         }
 
         function renderDayView() {
             const dateDiv = document.getElementById('dayViewDate');
             const eventsDiv = document.getElementById('dayViewEvents');
-            
+            if (!dateDiv || !eventsDiv) return;
+
             const bsDate = currentBsDate;
+            if (!isValidBsDate(bsDate.year, bsDate.month, bsDate.day)) {
+                dateDiv.innerHTML = '<div class="empty-state">That BS date does not exist.</div>';
+                eventsDiv.innerHTML = '';
+                return;
+            }
+
             const adDate = bsToAd(bsDate.year, bsDate.month, bsDate.day);
             const dayName = nepaliDays[adDate.getDay()];
-            
+
             dateDiv.innerHTML = `
                 <div>${dayName}</div>
                 <div style="font-size:32px; margin:8px 0;">
                     ${toNepaliNumber(bsDate.day)} ${nepaliMonths[bsDate.month - 1]} ${toNepaliNumber(bsDate.year)}
                 </div>
                 <div style="font-size:14px; color:var(--gray-text);">
-                    ${adDate.getDate()} ${adDate.toLocaleDateString('en-US', {month: 'long'})} ${adDate.getFullYear()}
+                    ${adDate.getDate()} ${adDate.toLocaleDateString('en-US', { month: 'long' })} ${adDate.getFullYear()}
                 </div>
             `;
-            
+
             const income = getEntriesForDate('income', bsDate);
             const expense = getEntriesForDate('expense', bsDate);
             const tasks = getEntriesForDate('tasks', bsDate);
             const notes = getEntriesForDate('notes', bsDate);
             const holiday = getHoliday(bsDate.year, bsDate.month, bsDate.day);
-            
+
             let html = '';
-            
+
             if (holiday) {
                 html += `<div class="item-card" style="border-left-color:var(--primary-color);">
                     <div class="item-title">🎉 ${holiday.name}</div>
                 </div>`;
             }
-            
+
             if (income.length > 0) {
                 html += '<h3 style="margin:16px 0 8px; color:var(--success-color);">💰 Income</h3>';
-                income.forEach(item => {
-                    html += createItemCard('income', item);
-                });
+                income.forEach(item => { html += createItemCard('income', item); });
             }
-            
+
             if (expense.length > 0) {
                 html += '<h3 style="margin:16px 0 8px; color:var(--danger-color);">💸 Expenses</h3>';
-                expense.forEach(item => {
-                    html += createItemCard('expense', item);
-                });
+                expense.forEach(item => { html += createItemCard('expense', item); });
             }
-            
+
             if (tasks.length > 0) {
                 html += '<h3 style="margin:16px 0 8px; color:var(--info-color);">✓ Tasks</h3>';
-                tasks.forEach(item => {
-                    html += createItemCard('task', item);
-                });
+                tasks.forEach(item => { html += createItemCard('task', item); });
             }
-            
+
             if (notes.length > 0) {
                 html += '<h3 style="margin:16px 0 8px; color:var(--warning-color);">📝 Notes</h3>';
-                notes.forEach(item => {
-                    html += createItemCard('note', item);
-                });
+                notes.forEach(item => { html += createItemCard('note', item); });
             }
-            
+
             if (!html) {
                 html = '<div class="empty-state">No events for this day</div>';
             }
-            
+
             eventsDiv.innerHTML = html;
+        }
+
+        // The monthly summary markup existed in HTML but was never populated.
+        function renderMonthlySummary() {
+            if (currentView !== 'month') return;
+            const year = currentBsDate.year;
+            const month = currentBsDate.month;
+
+            const setText = (id, text) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = text;
+            };
+
+            const income = appData.income.filter(i => i.date && i.date.year === year && i.date.month === month);
+            const expense = appData.expense.filter(e => e.date && e.date.year === year && e.date.month === month);
+            const incomeTotal = income.reduce((sum, i) => sum + (Number(i.amount) || 0), 0);
+            const expenseTotal = expense.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+            const balance = incomeTotal - expenseTotal;
+
+            setText('monthIncomeTotal', 'Rs. ' + incomeTotal.toFixed(2));
+            setText('monthExpenseTotal', 'Rs. ' + expenseTotal.toFixed(2));
+            setText('monthBalance', 'Rs. ' + balance.toFixed(2));
+
+            const holidaysList = document.getElementById('monthHolidaysList');
+            if (holidaysList) {
+                const holidays = (governmentHolidays[year] || []).filter(h => h.month === month);
+                holidaysList.innerHTML = holidays.length
+                    ? holidays.map(h => '<div class="summary-row"><span>🎉 ' + h.name + '</span><span>' +
+                        toNepaliNumber(h.day) + ' ' + nepaliMonths[h.month - 1] + '</span></div>').join('')
+                    : '<div class="stat-pill">No holidays this month</div>';
+            }
+
+            const monthTasks = appData.tasks.filter(t => t.date && t.date.year === year && t.date.month === month);
+            const completed = monthTasks.filter(t => t.completed).length;
+            setText('tasksCompleted', String(completed));
+            setText('tasksPending', String(monthTasks.length - completed));
+
+            const tasksList = document.getElementById('monthTasksList');
+            if (tasksList) {
+                tasksList.innerHTML = monthTasks.slice(0, 5).map(t =>
+                    '<div class="summary-row"><span>' + (t.completed ? '✅ ' : '⏳ ') + (t.title || 'Task') + '</span>' +
+                    '<span>' + toNepaliNumber(t.date.day) + '</span></div>').join('');
+            }
+
+            const monthNotes = appData.notes.filter(n => n.date && n.date.year === year && n.date.month === month);
+            setText('notesCount', String(monthNotes.length));
+
+            const topCategories = document.getElementById('topCategoriesList');
+            if (topCategories) {
+                const byCategory = {};
+                expense.forEach(e => {
+                    const key = e.category || 'Other';
+                    byCategory[key] = (byCategory[key] || 0) + (Number(e.amount) || 0);
+                });
+                const rows = Object.entries(byCategory).sort((a, b) => b[1] - a[1]).slice(0, 5);
+                topCategories.innerHTML = rows.length
+                    ? rows.map(([category, amount]) => {
+                        const pct = expenseTotal > 0 ? (amount / expenseTotal) * 100 : 0;
+                        return '<div class="category-row"><div class="category-head"><span>' + category +
+                               '</span><span>Rs. ' + amount.toFixed(2) + ' (' + pct.toFixed(1) + '%)</span></div>' +
+                               '<div class="progress-bar"><div class="progress-fill" style="width:' + pct +
+                               '%; background:var(--primary-color);"></div></div></div>';
+                    }).join('')
+                    : '<div class="stat-pill">No spending this month</div>';
+            }
         }
 
         function createItemCard(type, item) {
             const shouldBlur = appData.settings.hideSensitive && (type === 'income' || type === 'expense');
             const receiptHTML = item.receipt ? `<img src="${item.receipt}" class="receipt-image" alt="Receipt">` : '';
-            const tagsHTML = item.tags && item.tags.length > 0 ? 
-                `<div class="tags-container">${item.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>` : '';
-            
+            const tagsHTML = item.tags && item.tags.length > 0 ?
+                `<div class="tags-container">${item.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}</div>` : '';
+
+            const dateLabel = item.date ? `${toNepaliNumber(item.date.day)} ${nepaliMonths[item.date.month - 1]} ${toNepaliNumber(item.date.year)}` : '';
+
             return `
                 <div class="item-card ${type}">
                     <div class="item-header">
-                        <div class="item-title">${item.title || item.description || 'Untitled'}</div>
+                        <div class="item-title">${escapeHtml(item.title || item.description || 'Untitled')}</div>
                         ${item.amount ? `<div class="item-amount ${shouldBlur ? 'blur' : ''}">${item.amount}</div>` : ''}
                     </div>
-                    ${item.description && item.title ? `<div class="item-description">${item.description}</div>` : ''}
-                    ${item.category ? `<div class="item-description">📁 ${item.category}</div>` : ''}
+                    ${item.description && item.title ? `<div class="item-description">${escapeHtml(item.description)}</div>` : ''}
+                    ${item.category ? `<div class="item-description">📁 ${escapeHtml(item.category)}</div>` : ''}
+                    ${dateLabel ? `<div class="item-description">📅 ${dateLabel}</div>` : ''}
                     ${item.completed !== undefined ? `<div class="item-description">${item.completed ? '✅ Completed' : '⏳ Pending'}</div>` : ''}
-                    ${item.priority ? `<div class="item-description">Priority: ${item.priority}</div>` : ''}
+                    ${item.priority ? `<div class="item-description">Priority: ${escapeHtml(item.priority)}</div>` : ''}
                     ${tagsHTML}
                     ${receiptHTML}
                     <div class="item-actions">
@@ -2460,6 +3407,20 @@
             `;
         }
 
+        function num(value) {
+            const parsed = Number(value);
+            return Number.isFinite(parsed) ? parsed : 0;
+        }
+
+        function escapeHtml(value) {
+            return String(value == null ? '' : value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         function deleteItemFromCard(type, id) {
             const typeMap = {
                 'task': 'tasks',
@@ -2467,10 +3428,15 @@
                 'income': 'income',
                 'expense': 'expense'
             };
-            
+
             if (confirm('Delete this item?')) {
                 deleteEntry(typeMap[type], id);
                 renderCalendar();
+                if (document.getElementById('drawer') &&
+                    document.getElementById('drawer').classList.contains('active') &&
+                    selectedDate) {
+                    switchDrawerTab(currentDrawerTab);
+                }
             }
         }
 
@@ -2485,19 +3451,33 @@
         function updateHeader() {
             const currentDayDiv = document.getElementById('currentDay');
             const currentPeriodDiv = document.getElementById('currentPeriod');
-            
-            const today = adToBs(new Date());
-            const adDate = bsToAd(today.year, today.month, today.day);
-            const dayName = nepaliDays[adDate.getDay()];
-            
-            currentDayDiv.textContent = `${dayName}, ${toNepaliNumber(today.year)}`;
-            
-            if (currentView === 'month') {
-                currentPeriodDiv.textContent = `${nepaliMonths[currentBsDate.month - 1]} ${toNepaliNumber(currentBsDate.year)}`;
-            } else if (currentView === 'year') {
-                currentPeriodDiv.textContent = `${toNepaliNumber(currentBsDate.year)}`;
-            } else if (currentView === 'day') {
-                currentPeriodDiv.textContent = `${toNepaliNumber(currentBsDate.day)} ${nepaliMonths[currentBsDate.month - 1]}`;
+            const currentDateDisplay = document.getElementById('currentDateDisplay');
+
+            const today = todayBS();
+            const todayAd = safeBsToAd(today);
+            const dayName = todayAd ? nepaliDays[todayAd.getDay()] : '';
+
+            if (currentDayDiv) {
+                const adToday = new Date();
+                currentDayDiv.textContent = `${dayName}, ${toNepaliNumber(adToday.getDate())} ` +
+                    `${nepaliMonths[today.month - 1]} ${toNepaliNumber(today.year)}`;
+            }
+
+            if (currentDateDisplay) {
+                currentDateDisplay.innerHTML =
+                    `<span class="bs-date-badge">${toNepaliNumber(today.year)}/${toNepaliNumber(String(today.month).padStart(2, '0'))}/${toNepaliNumber(String(today.day).padStart(2, '0'))}</span>` +
+                    ' ' +
+                    `<span class="ad-date-badge">${formatAdForBs(today)}</span>`;
+            }
+
+            if (currentPeriodDiv) {
+                if (currentView === 'month') {
+                    currentPeriodDiv.textContent = `${nepaliMonths[currentBsDate.month - 1]} ${toNepaliNumber(currentBsDate.year)}`;
+                } else if (currentView === 'year') {
+                    currentPeriodDiv.textContent = `${toNepaliNumber(currentBsDate.year)}`;
+                } else if (currentView === 'day') {
+                    currentPeriodDiv.textContent = `${toNepaliNumber(currentBsDate.day)} ${nepaliMonths[currentBsDate.month - 1]} ${toNepaliNumber(currentBsDate.year)}`;
+                }
             }
         }
 
@@ -2511,14 +3491,23 @@
             document.querySelectorAll('.view-btn').forEach(btn => btn.classList.remove('active'));
             document.getElementById('view' + view.charAt(0).toUpperCase() + view.slice(1)).classList.add('active');
             
-            document.getElementById('monthView').classList.toggle('hidden', view !== 'month');
-            document.getElementById('yearView').classList.toggle('hidden', view !== 'year');
-            document.getElementById('dayView').classList.toggle('hidden', view !== 'day');
-            
+            ['monthView', 'yearView', 'dayView'].forEach(function (id) {
+                const element = document.getElementById(id);
+                if (element) element.classList.toggle('hidden', id !== view + 'View');
+            });
+
             renderCalendar();
         }
 
         function previousPeriod() {
+            if (currentView === 'month' && !isSupportedBsYear(currentBsDate.month === 1 ? currentBsDate.year - 1 : currentBsDate.year)) {
+                alert('⚠️ Reached the earliest supported BS year (' + NEPALI_CALENDAR_MIN_YEAR + ').');
+                return;
+            }
+            if (currentView === 'year' && !isSupportedBsYear(currentBsDate.year - 1)) {
+                alert('⚠️ Reached the earliest supported BS year (' + NEPALI_CALENDAR_MIN_YEAR + ').');
+                return;
+            }
             if (currentView === 'month') {
                 currentBsDate.month--;
                 if (currentBsDate.month < 1) {
@@ -2542,6 +3531,14 @@
         }
 
         function nextPeriod() {
+            if (currentView === 'month' && !isSupportedBsYear(currentBsDate.month === 12 ? currentBsDate.year + 1 : currentBsDate.year)) {
+                alert('⚠️ Reached the last supported BS year (' + NEPALI_CALENDAR_MAX_YEAR + ').');
+                return;
+            }
+            if (currentView === 'year' && !isSupportedBsYear(currentBsDate.year + 1)) {
+                alert('⚠️ Reached the last supported BS year (' + NEPALI_CALENDAR_MAX_YEAR + ').');
+                return;
+            }
             if (currentView === 'month') {
                 currentBsDate.month++;
                 if (currentBsDate.month > 12) {
@@ -2566,7 +3563,7 @@
         }
 
         function goToToday() {
-            currentBsDate = adToBs(new Date());
+            currentBsDate = todayBS();
             if (currentView !== 'month') {
                 switchView('month');
             } else {
@@ -2602,7 +3599,7 @@
             currentDrawerTab = tab;
             
             document.querySelectorAll('.drawer-tab').forEach(btn => {
-                btn.classList.toggle('active', btn.textContent.toLowerCase() === tab);
+                btn.classList.toggle('active', btn.textContent.trim().toLowerCase() === tab);
             });
             
             const content = document.getElementById('drawerContent');
@@ -2753,13 +3750,26 @@
         }
 
         function saveFinancial(type) {
-            const amount = document.getElementById('amount').value;
+            const amountInput = document.getElementById('amount');
+            const amount = parseFloat(amountInput ? amountInput.value : '');
             const category = document.getElementById('category').value;
-            const description = document.getElementById('description').value;
-            
+            const descriptionEl = document.getElementById('description');
+            const description = descriptionEl ? descriptionEl.value : '';
+
+            if (!Number.isFinite(amount) || amount <= 0) {
+                alert('❌ Please enter an amount greater than 0.');
+                if (amountInput) amountInput.focus();
+                return;
+            }
+
+            if (!selectedDate) {
+                alert('❌ No date selected. Open a calendar day first.');
+                return;
+            }
+
             addEntry(type, {
                 date: selectedDate,
-                amount: parseFloat(amount),
+                amount: amount,
                 category,
                 description,
                 tags: [...currentTags],
@@ -2816,7 +3826,7 @@
 
         function quickAdd(type) {
             toggleFab();
-            const today = adToBs(new Date());
+            const today = todayBS();
             openDrawer(today.year, today.month, today.day);
             switchDrawerTab(type);
         }
@@ -2828,6 +3838,16 @@
         
         function showRecurringModal() {
             document.getElementById('recurringModal').classList.add('active');
+            mountBsDatePicker('recurringStartPicker', todayBS(), false);
+            const freq = document.getElementById('recurringFrequency');
+            const dayGroup = document.getElementById('recurringDayGroup');
+            if (freq && dayGroup && !freq.dataset.bound) {
+                freq.dataset.bound = '1';
+                freq.addEventListener('change', function () {
+                    dayGroup.classList.toggle('hidden', freq.value !== 'monthly');
+                });
+                dayGroup.classList.toggle('hidden', freq.value !== 'monthly');
+            }
             loadRecurringList();
         }
 
@@ -2837,18 +3857,14 @@
 
         function addRecurring() {
             const recurring = {
-                id: Date.now(),
+                id: generateId(),
                 type: document.getElementById('recurringType').value,
                 description: document.getElementById('recurringDesc').value,
                 amount: parseFloat(document.getElementById('recurringAmount').value),
                 category: document.getElementById('recurringCategory').value,
                 frequency: document.getElementById('recurringFrequency').value,
                 dayOfMonth: parseInt(document.getElementById('recurringDay').value) || 1,
-                startDate: {
-                    year: parseInt(document.getElementById('recurringStartYear').value),
-                    month: parseInt(document.getElementById('recurringStartMonth').value),
-                    day: parseInt(document.getElementById('recurringStartDay').value)
-                },
+                startDate: readDateField('recurringStart') || todayBS(),
                 active: true,
                 lastProcessed: null
             };
@@ -2880,7 +3896,8 @@
                         <div class="item-amount">${r.amount}</div>
                     </div>
                     <div class="item-description">📁 ${r.category}</div>
-                    <div class="item-description">📅 Day: ${r.dayOfMonth} of month</div>
+                    <div class="item-description">📅 Starts: ${r.startDate && r.startDate.year ? nepaliMonthsEng[r.startDate.month - 1] + ' ' + r.startDate.day + ', ' + r.startDate.year : 'not set'}</div>
+                    ${r.frequency === 'monthly' ? `<div class="item-description">🔁 Day ${r.dayOfMonth} of every month</div>` : ''}
                     <div class="item-description">${r.active ? '✅ Active' : '⏸️ Paused'}</div>
                     <div class="item-actions">
                         <button class="btn btn-sm btn-primary" onclick="window.toggleRecurring(${r.id})">
@@ -2910,48 +3927,64 @@
         }
 
         function processRecurringTransactions() {
-            const today = adToBs(new Date());
-            
+            const today = todayBS();
+
             appData.recurring.forEach(r => {
                 if (!r.active) return;
-                
-                let shouldProcess = false;
-                
-                if (r.frequency === 'monthly' && today.day === r.dayOfMonth) {
-                    if (!r.lastProcessed || 
-                        r.lastProcessed.year !== today.year || 
-                        r.lastProcessed.month !== today.month) {
-                        shouldProcess = true;
-                    }
-                } else if (r.frequency === 'daily') {
-                    if (!r.lastProcessed ||
-                        r.lastProcessed.year !== today.year ||
-                        r.lastProcessed.month !== today.month ||
-                        r.lastProcessed.day !== today.day) {
-                        shouldProcess = true;
-                    }
+
+                // Respect the configured start date; never post before it.
+                if (r.startDate && isValidBsDate(r.startDate.year, r.startDate.month, r.startDate.day) &&
+                    bsDaysBetween(r.startDate, today) < 0) {
+                    return;
+                }
+
+                let due = false;
+
+                if (r.frequency === 'daily') {
+                    due = true;
+                } else if (r.frequency === 'monthly') {
+                    // Due on/after the configured day, and only once per BS month.
+                    const daysInMonth = getDaysInNepaliMonth(today.year, today.month);
+                    const dueDay = Math.min(Math.max(r.dayOfMonth || 1, 1), daysInMonth);
+                    due = today.day >= dueDay;
+                } else if (r.frequency === 'yearly') {
+                    const startMonth = r.startDate ? r.startDate.month : 1;
+                    const startDay = r.startDate ? r.startDate.day : 1;
+                    due = today.month === startMonth && today.day >= startDay;
                 } else if (r.frequency === 'weekly') {
-                    if (!r.lastProcessed) {
-                        shouldProcess = true;
-                    } else {
-                        const lastDate = bsToAd(r.lastProcessed.year, r.lastProcessed.month, r.lastProcessed.day);
-                        const daysDiff = Math.floor((new Date() - lastDate) / (1000 * 60 * 60 * 24));
-                        if (daysDiff >= 7) shouldProcess = true;
-                    }
+                    due = true;
                 }
-                
-                if (shouldProcess) {
-                    addEntry(r.type, {
-                        date: today,
-                        amount: r.amount,
-                        category: r.category,
-                        description: r.description + ' (Auto)',
-                        tags: ['recurring', 'auto-added']
-                    });
-                    
-                    r.lastProcessed = today;
-                    saveData();
+
+                if (!due) return;
+
+                // Idempotency guard: the old code posted a new entry on every run
+                // (init, hourly timer, every render), duplicating money records.
+                const alreadyPosted = (appData[r.type] || []).some(entry =>
+                    entry.date && entry.recurringId === r.id &&
+                    entry.date.year === today.year &&
+                    entry.date.month === today.month &&
+                    (r.frequency === 'daily' || r.frequency === 'weekly'
+                        ? entry.date.day === today.day
+                        : true)
+                );
+                if (alreadyPosted) return;
+
+                if (r.frequency === 'weekly' && r.lastProcessed &&
+                    isValidBsDate(r.lastProcessed.year, r.lastProcessed.month, r.lastProcessed.day)) {
+                    if (bsDaysBetween(r.lastProcessed, today) < 7) return;
                 }
+
+                addEntry(r.type, {
+                    date: today,
+                    recurringId: r.id,
+                    amount: num(r.amount),
+                    category: r.category,
+                    description: r.description + ' (Auto)',
+                    tags: ['recurring', 'auto-added']
+                });
+
+                r.lastProcessed = today;
+                saveData();
             });
         }
 
@@ -2969,13 +4002,21 @@
         }
 
         function addBudget() {
+            const limit = parseFloat(document.getElementById('budgetLimit').value);
+            const alertAt = parseInt(document.getElementById('budgetAlert').value, 10);
+
+            if (!Number.isFinite(limit) || limit <= 0) {
+                alert('❌ Please enter a budget limit greater than 0.');
+                return;
+            }
+
             const budget = {
-                id: Date.now(),
+                id: generateId(),
                 category: document.getElementById('budgetCategory').value,
-                limit: parseFloat(document.getElementById('budgetLimit').value),
-                alertAt: parseInt(document.getElementById('budgetAlert').value)
+                limit: limit,
+                alertAt: Number.isFinite(alertAt) ? Math.min(Math.max(alertAt, 0), 100) : 80
             };
-            
+
             appData.budgets.push(budget);
             saveData();
             loadBudgetsList();
@@ -2985,7 +4026,7 @@
 
         function loadBudgetsList() {
             const list = document.getElementById('budgetsList');
-            const today = adToBs(new Date());
+            const today = todayBS();
             
             if (appData.budgets.length === 0) {
                 list.innerHTML = '<div class="empty-state">No budgets set</div>';
@@ -2994,12 +4035,12 @@
             
             list.innerHTML = appData.budgets.map(budget => {
                 const spent = appData.expense
-                    .filter(e => e.date.year === today.year && 
-                                e.date.month === today.month && 
+                    .filter(e => e.date && e.date.year === today.year &&
+                                e.date.month === today.month &&
                                 e.category === budget.category)
-                    .reduce((sum, e) => sum + e.amount, 0);
-                
-                const percentage = (spent / budget.limit) * 100;
+                    .reduce((sum, e) => sum + num(e.amount), 0);
+
+                const percentage = budget.limit > 0 ? (spent / budget.limit) * 100 : 0;
                 let progressClass = '';
                 if (percentage >= 100) progressClass = 'danger';
                 else if (percentage >= budget.alertAt) progressClass = 'warning';
@@ -3031,21 +4072,22 @@
         }
 
         function checkBudgetAlerts() {
-            const today = adToBs(new Date());
-            
+            const today = todayBS();
+
             appData.budgets.forEach(budget => {
                 const spent = appData.expense
-                    .filter(e => e.date.year === today.year && 
-                                e.date.month === today.month && 
+                    .filter(e => e.date && e.date.year === today.year &&
+                                e.date.month === today.month &&
                                 e.category === budget.category)
-                    .reduce((sum, e) => sum + e.amount, 0);
-                
-                const percentage = (spent / budget.limit) * 100;
-                
-                if (percentage >= budget.alertAt && percentage < 100) {
+                    .reduce((sum, e) => sum + num(e.amount), 0);
+
+                const percentage = budget.limit > 0 ? (spent / budget.limit) * 100 : 0;
+                if (!Number.isFinite(percentage)) return;
+
+                if (percentage >= 100) {
+                    console.log(`🚨 Budget Exceeded: ${budget.category} (${percentage.toFixed(1)}%)`);
+                } else if (percentage >= num(budget.alertAt)) {
                     console.log(`⚠️ Budget Alert: ${budget.category} at ${percentage.toFixed(1)}%`);
-                } else if (percentage >= 100) {
-                    console.log(`🚨 Budget Exceeded: ${budget.category}`);
                 }
             });
         }
@@ -3065,7 +4107,7 @@
 
         function addHabit() {
             const habit = {
-                id: Date.now(),
+                id: generateId(),
                 name: document.getElementById('habitName').value,
                 icon: document.getElementById('habitIcon').value,
                 goal: parseInt(document.getElementById('habitGoal').value),
@@ -3081,7 +4123,7 @@
 
         function loadHabitsList() {
             const list = document.getElementById('habitsList');
-            const today = adToBs(new Date());
+            const today = todayBS();
             
             if (appData.habits.length === 0) {
                 list.innerHTML = '<div class="empty-state">No habits tracked</div>';
@@ -3120,35 +4162,48 @@
         }
 
         function calculateStreak(habit) {
-            if (habit.completions.length === 0) return 0;
-            
-            const sorted = habit.completions.sort((a, b) => {
-                const dateA = bsToAd(a.year, a.month, a.day);
-                const dateB = bsToAd(b.year, b.month, b.day);
-                return dateB - dateA;
+            if (!habit.completions || habit.completions.length === 0) return 0;
+
+            // Unique, valid completion days sorted newest-first.
+            const keys = [];
+            habit.completions.forEach(c => {
+                if (!isValidBsDate(c.year, c.month, c.day)) return;
+                const key = bsDateKey(c);
+                if (keys.indexOf(key) === -1) keys.push(key);
             });
-            
-            let streak = 0;
-            let checkDate = new Date();
-            
-            for (let completion of sorted) {
-                const completionDate = bsToAd(completion.year, completion.month, completion.day);
-                const daysDiff = Math.floor((checkDate - completionDate) / (1000 * 60 * 60 * 24));
-                
-                if (daysDiff <= 1) {
+            const sorted = keys
+                .map(key => {
+                    const parts = key.split('-').map(Number);
+                    return bsToAd(parts[0], parts[1], parts[2]);
+                })
+                .sort((a, b) => b - a);
+
+            if (sorted.length === 0) return 0;
+
+            // A streak is alive only if the most recent completion is today or
+            // yesterday. The old code compared against "now" with a <= 1 day test
+            // and silently counted gaps of a single missing day.
+            const today = todayBS();
+            const last = adToBs(sorted[0]);
+            if (bsDaysBetween(last, today) > 1) return 0;
+
+            let streak = 1;
+            let cursor = sorted[0];
+            for (let i = 1; i < sorted.length; i++) {
+                const gap = Math.round((cursor - sorted[i]) / (1000 * 60 * 60 * 24));
+                if (gap === 1) {
                     streak++;
-                    checkDate = completionDate;
+                    cursor = sorted[i];
                 } else {
                     break;
                 }
             }
-            
             return streak;
         }
 
         function toggleHabit(id) {
             const habit = appData.habits.find(h => h.id === id);
-            const today = adToBs(new Date());
+            const today = todayBS();
             
             const index = habit.completions.findIndex(c => 
                 c.year === today.year && c.month === today.month && c.day === today.day
@@ -3199,16 +4254,26 @@
         }
 
         function addBill() {
+            const name = document.getElementById('billName').value;
+            const amount = parseFloat(document.getElementById('billAmount').value);
+            const dueDay = parseInt(document.getElementById('billDay').value, 10);
+            const reminderDays = parseInt(document.getElementById('billReminder').value, 10);
+            const category = document.getElementById('billCategory').value;
+
+            if (!name) { alert('❌ Please enter a bill name.'); return; }
+            if (!Number.isFinite(amount) || amount <= 0) { alert('❌ Please enter a valid amount.'); return; }
+            if (!Number.isFinite(dueDay) || dueDay < 1) { alert('❌ Please enter a valid due day.'); return; }
+
             const bill = {
-                id: Date.now(),
-                name: document.getElementById('billName').value,
-                amount: parseFloat(document.getElementById('billAmount').value),
-                dueDay: parseInt(document.getElementById('billDay').value),
-                reminderDays: parseInt(document.getElementById('billReminder').value),
-                category: document.getElementById('billCategory').value,
+                id: generateId(),
+                name: name,
+                amount: amount,
+                dueDay: dueDay,
+                reminderDays: Number.isFinite(reminderDays) ? reminderDays : 3,
+                category: category,
                 paid: false
             };
-            
+
             appData.bills.push(bill);
             saveData();
             loadBillsList();
@@ -3217,37 +4282,47 @@
             document.getElementById('billAmount').value = '';
         }
 
+        // Days until a monthly due-day, counted across BS month lengths.
+        function billDaysUntilDue(bill, today) {
+            const daysInMonth = getDaysInNepaliMonth(today.year, today.month);
+            const dueDay = Math.min(Math.max(bill.dueDay, 1), daysInMonth);
+            return dueDay - today.day;
+        }
+
         function loadBillsList() {
             const list = document.getElementById('billsList');
-            const today = adToBs(new Date());
-            
+            const today = todayBS();
+
             if (appData.bills.length === 0) {
                 list.innerHTML = '<div class="empty-state">No bills added</div>';
                 return;
             }
-            
+
             list.innerHTML = appData.bills.map(bill => {
-                const daysUntilDue = bill.dueDay - today.day;
+                const daysUntilDue = billDaysUntilDue(bill, today);
                 let status = '';
                 let statusClass = '';
-                
+
                 if (daysUntilDue < 0) {
-                    status = 'Overdue';
+                    status = 'Overdue by ' + Math.abs(daysUntilDue) + ' day(s)';
                     statusClass = 'overdue';
-                } else if (daysUntilDue <= bill.reminderDays) {
+                } else if (daysUntilDue === 0) {
+                    status = 'Due today';
+                    statusClass = 'overdue';
+                } else if (daysUntilDue <= num(bill.reminderDays)) {
                     status = `Due in ${daysUntilDue} days`;
                     statusClass = 'upcoming';
                 } else {
-                    status = `Due on ${bill.dueDay}`;
+                    status = `Due on ${toNepaliNumber(bill.dueDay)}`;
                 }
-                
+
                 return `
                     <div class="bill-item ${statusClass}">
                         <div class="bill-header">
-                            <div class="bill-name">${bill.name}</div>
-                            <div class="bill-amount">${bill.amount}</div>
+                            <div class="bill-name">${escapeHtml(bill.name)}</div>
+                            <div class="bill-amount">${num(bill.amount).toFixed(2)}</div>
                         </div>
-                        <div class="bill-due">${status} • ${bill.category}</div>
+                        <div class="bill-due">${status} • ${escapeHtml(bill.category)}</div>
                         <div class="item-actions" style="margin-top:8px;">
                             <button class="btn btn-sm btn-success" onclick="window.markBillPaid(${bill.id})">Mark Paid</button>
                             <button class="btn btn-sm btn-danger" onclick="window.deleteBill(${bill.id})">Delete</button>
@@ -3260,8 +4335,8 @@
         function markBillPaid(id) {
             const bill = appData.bills.find(b => b.id === id);
             if (bill) {
-                const today = adToBs(new Date());
-                
+                const today = todayBS();
+
                 addEntry('expense', {
                     date: today,
                     amount: bill.amount,
@@ -3270,6 +4345,9 @@
                     tags: ['bill', 'auto-added']
                 });
                 
+                bill.paid = true;
+                bill.lastPaid = today;
+                saveData();
                 alert('✅ Bill marked as paid and added to expenses!');
                 renderCalendar();
                 loadBillsList();
@@ -3285,12 +4363,12 @@
         }
 
         function checkBillReminders() {
-            const today = adToBs(new Date());
-            
+            const today = todayBS();
+
             appData.bills.forEach(bill => {
-                const daysUntilDue = bill.dueDay - today.day;
-                
-                if (daysUntilDue <= bill.reminderDays && daysUntilDue >= 0) {
+                const daysUntilDue = billDaysUntilDue(bill, today);
+
+                if (daysUntilDue <= num(bill.reminderDays) && daysUntilDue >= 0) {
                     console.log(`📅 Bill Reminder: ${bill.name} due in ${daysUntilDue} days!`);
                 } else if (daysUntilDue < 0) {
                     console.log(`⚠️ Overdue Bill: ${bill.name}`);
@@ -3312,9 +4390,15 @@
         }
 
         function createTemplate() {
+            const name = document.getElementById('templateName').value.trim();
+            if (!name) {
+                alert('❌ Please enter a template name.');
+                return;
+            }
+
             const template = {
-                id: Date.now(),
-                name: document.getElementById('templateName').value,
+                id: generateId(),
+                name: name,
                 type: document.getElementById('templateType').value,
                 category: document.getElementById('templateCategory').value,
                 amount: parseFloat(document.getElementById('templateAmount').value) || 0,
@@ -3341,8 +4425,8 @@
             
             list.innerHTML = appData.templates.map(t => `
                 <div class="template-card" onclick="window.useTemplate(${t.id})">
-                    <div class="template-icon">${t.icon}</div>
-                    <div class="template-name">${t.name}</div>
+                    <div class="template-icon">${escapeHtml(t.icon)}</div>
+                    <div class="template-name">${escapeHtml(t.name)}</div>
                     <button class="btn btn-sm btn-danger" onclick="event.stopPropagation(); window.deleteTemplate(${t.id})" 
                             style="margin-top:8px; width:100%;">Delete</button>
                 </div>
@@ -3353,29 +4437,29 @@
             const template = appData.templates.find(t => t.id === id);
             if (template) {
                 closeTemplatesModal();
-                const today = adToBs(new Date());
+                const today = todayBS();
                 openDrawer(today.year, today.month, today.day);
-                
-                setTimeout(() => {
-                    switchDrawerTab(template.type);
-                    setTimeout(() => {
-                        if (template.type === 'income' || template.type === 'expense') {
-                            const amountInput = document.getElementById('amount');
-                            const categorySelect = document.getElementById('category');
-                            const descInput = document.getElementById('description');
-                            
-                            if (amountInput) amountInput.value = template.amount;
-                            if (categorySelect) categorySelect.value = template.category;
-                            if (descInput) descInput.value = template.name;
-                        } else if (template.type === 'task') {
-                            const titleInput = document.getElementById('taskTitle');
-                            if (titleInput) titleInput.value = template.name;
-                        } else if (template.type === 'note') {
-                            const titleInput = document.getElementById('noteTitle');
-                            if (titleInput) titleInput.value = template.name;
-                        }
-                    }, 100);
-                }, 100);
+
+                // openDrawer() already renders the form synchronously, so the
+                // template values can be applied immediately. The old nested
+                // timeouts raced with the re-render and often did nothing.
+                switchDrawerTab(template.type);
+
+                if (template.type === 'income' || template.type === 'expense') {
+                    const amountInput = document.getElementById('amount');
+                    const categorySelect = document.getElementById('category');
+                    const descriptionInput = document.getElementById('description');
+
+                    if (amountInput) amountInput.value = template.amount;
+                    if (categorySelect) categorySelect.value = template.category;
+                    if (descriptionInput) descriptionInput.value = template.name;
+                } else if (template.type === 'task') {
+                    const titleInput = document.getElementById('taskTitle');
+                    if (titleInput) titleInput.value = template.name;
+                } else if (template.type === 'note') {
+                    const titleInput = document.getElementById('noteTitle');
+                    if (titleInput) titleInput.value = template.name;
+                }
             }
         }
 
@@ -3401,15 +4485,15 @@
         }
 
         function renderDashboard() {
-            const today = adToBs(new Date());
+            const today = todayBS();
             
             const monthIncome = appData.income
-                .filter(i => i.date.year === today.year && i.date.month === today.month)
-                .reduce((sum, i) => sum + i.amount, 0);
-            
+                .filter(i => i.date && i.date.year === today.year && i.date.month === today.month)
+                .reduce((sum, i) => sum + num(i.amount), 0);
+
             const monthExpense = appData.expense
-                .filter(e => e.date.year === today.year && e.date.month === today.month)
-                .reduce((sum, e) => sum + e.amount, 0);
+                .filter(e => e.date && e.date.year === today.year && e.date.month === today.month)
+                .reduce((sum, e) => sum + num(e.amount), 0);
             
             const balance = monthIncome - monthExpense;
             const pendingTasks = appData.tasks.filter(t => !t.completed).length;
@@ -3446,9 +4530,10 @@
             
             const categories = {};
             appData.expense
-                .filter(e => e.date.year === date.year && e.date.month === date.month)
+                .filter(e => e.date && e.date.year === date.year && e.date.month === date.month)
                 .forEach(e => {
-                    categories[e.category] = (categories[e.category] || 0) + e.amount;
+                    const key = e.category || 'Other';
+                    categories[key] = (categories[key] || 0) + num(e.amount);
                 });
             
             const total = Object.values(categories).reduce((sum, val) => sum + val, 0);
@@ -3482,6 +4567,7 @@
         
         function showBirthdayModal() {
             document.getElementById('birthdayModal').classList.add('active');
+            mountBsDatePicker('birthdayPicker', null, false);
             loadBirthdaysList();
         }
 
@@ -3491,13 +4577,9 @@
 
         function addBirthday() {
             const birthday = {
-                id: Date.now(),
+                id: generateId(),
                 name: document.getElementById('birthdayName').value,
-                date: {
-                    year: parseInt(document.getElementById('birthdayYear').value),
-                    month: parseInt(document.getElementById('birthdayMonth').value),
-                    day: parseInt(document.getElementById('birthdayDay').value)
-                },
+                date: readDateField('birthday'),
                 relation: document.getElementById('birthdayRelation').value,
                 reminderDays: parseInt(document.getElementById('birthdayReminder').value)
             };
@@ -3509,34 +4591,85 @@
             document.getElementById('birthdayName').value = '';
         }
 
+        // Days until the next occurrence of a birthday (BS month/day), measured in
+        // real days so leap months and month-length changes are handled correctly.
+        function daysUntilNextBirthday(birthDate, today) {
+            const todayRef = today || todayBS();
+            let target = { year: todayRef.year, month: birthDate.month, day: birthDate.day };
+
+            // Feb-29-equivalent problems: BS months can be shorter than the birth day.
+            if (!isValidBsDate(target.year, target.month, target.day)) {
+                target = {
+                    year: target.year,
+                    month: target.month,
+                    day: getDaysInNepaliMonth(target.year, target.month)
+                };
+            }
+
+            let days = bsDaysBetween(todayRef, target);
+            if (days < 0) {
+                let nextYear = target.year + 1;
+                if (!isSupportedBsYear(nextYear)) nextYear = NEPALI_CALENDAR_MIN_YEAR;
+                let nextTarget = { year: nextYear, month: birthDate.month, day: birthDate.day };
+                if (!isValidBsDate(nextTarget.year, nextTarget.month, nextTarget.day)) {
+                    nextTarget.day = getDaysInNepaliMonth(nextTarget.year, nextTarget.month);
+                }
+                days = bsDaysBetween(todayRef, nextTarget);
+            }
+            return days;
+        }
+
+        function calculateDaysUntil(fromDate, toDate) {
+            let days = bsDaysBetween(fromDate, toDate);
+            if (days < 0) {
+                // Wrap to next year instead of blindly adding 365 (which breaks in
+                // leap years and across month-length changes).
+                days = bsDaysBetween(fromDate, { year: toDate.year + 1, month: toDate.month, day: toDate.day });
+            }
+            return days;
+        }
+
         function loadBirthdaysList() {
             const list = document.getElementById('birthdaysList');
-            const today = adToBs(new Date());
-            
+            const today = todayBS();
+
             if (appData.birthdays.length === 0) {
                 list.innerHTML = '<div class="empty-state">No birthdays added</div>';
                 return;
             }
-            
-            const sorted = appData.birthdays.map(b => {
-                const thisYearBirthday = { ...b.date, year: today.year };
-                const daysUntil = calculateDaysUntil(today, thisYearBirthday);
-                return { ...b, daysUntil };
-            }).sort((a, b) => a.daysUntil - b.daysUntil);
-            
-            list.innerHTML = sorted.map(b => {
-                const age = today.year - b.date.year;
+
+            list.innerHTML = appData.birthdays.map(b => {
+                if (!isValidBsDate(b.date.year, b.date.month, b.date.day)) {
+                    return `<div class="birthday-item">
+                        <div class="birthday-info">
+                            <div class="birthday-name">🎂 ${escapeHtml(b.name)}</div>
+                            <div class="birthday-date" style="color:var(--danger-color);">
+                                ⚠️ Invalid BS birth date — please delete and re-add.
+                            </div>
+                        </div>
+                    </div>
+                    <div style="text-align:right; margin-top:8px;">
+                        <button class="btn btn-sm btn-danger" onclick="window.deleteBirthday(${b.id})">Delete</button>
+                    </div>`;
+                }
+
+                const age = getAgeBS(b.date, today);
+                const daysUntil = daysUntilNextBirthday(b.date, today);
+                const turning = age.years + (daysUntil === 0 ? 0 : 1);
+
                 return `
                     <div class="birthday-item">
                         <div class="birthday-info">
-                            <div class="birthday-name">🎂 ${b.name}</div>
+                            <div class="birthday-name">🎂 ${escapeHtml(b.name)}</div>
                             <div class="birthday-date">
-                                ${nepaliMonths[b.date.month - 1]} ${toNepaliNumber(b.date.day)} • 
-                                ${b.relation} • Turning ${age}
+                                ${nepaliMonths[b.date.month - 1]} ${toNepaliNumber(b.date.day)}, ${toNepaliNumber(b.date.year)} •
+                                ${escapeHtml(b.relation)}<br>
+                                Age: ${age.years} years, ${age.months} months, ${age.days} days
+                                ${daysUntil === 0 ? ' • 🎉 Birthday today!' : ' • Turning ' + turning}
                             </div>
                         </div>
                         <div class="birthday-countdown">
-                            <div class="days-remaining">${b.daysUntil}</div>
+                            <div class="days-remaining">${daysUntil}</div>
                             <div class="days-label">days</div>
                         </div>
                     </div>
@@ -3555,18 +4688,8 @@
             }
         }
 
-        function calculateDaysUntil(fromDate, toDate) {
-            const from = bsToAd(fromDate.year, fromDate.month, fromDate.day);
-            const to = bsToAd(toDate.year, toDate.month, toDate.day);
-            
-            let days = Math.floor((to - from) / (1000 * 60 * 60 * 24));
-            if (days < 0) days += 365;
-            
-            return days;
-        }
-
         function checkBirthdayReminders() {
-            const today = adToBs(new Date());
+            const today = todayBS();
             
             appData.birthdays.forEach(b => {
                 const thisYearBirthday = { ...b.date, year: today.year };
@@ -3594,19 +4717,11 @@
                     </div>
                     <div class="form-group">
                         <label>Start Date (BS)</label>
-                        <div style="display:flex; gap:8px;">
-                            <input type="number" id="travelStartYear" placeholder="Year" style="flex:1;">
-                            <input type="number" id="travelStartMonth" placeholder="Month" style="flex:1;">
-                            <input type="number" id="travelStartDay" placeholder="Day" style="flex:1;">
-                        </div>
+                        <div id="travelStartPicker"></div>
                     </div>
                     <div class="form-group">
                         <label>End Date (BS)</label>
-                        <div style="display:flex; gap:8px;">
-                            <input type="number" id="travelEndYear" placeholder="Year" style="flex:1;">
-                            <input type="number" id="travelEndMonth" placeholder="Month" style="flex:1;">
-                            <input type="number" id="travelEndDay" placeholder="Day" style="flex:1;">
-                        </div>
+                        <div id="travelEndPicker"></div>
                     </div>
                     <div class="form-group">
                         <label>Budget</label>
@@ -3639,27 +4754,39 @@
                 </div>
             `;
             
+            mountBsDatePicker('travelStartPicker', todayBS(), false);
+            mountBsDatePicker('travelEndPicker', null, false);
+            mountDatePickersIn(document.getElementById('plannerContent'));
             document.getElementById('plannerModal').classList.add('active');
         }
 
         function addTravel() {
+            const destination = document.getElementById('travelDest').value;
+            const startDate = readDateField('travelStart');
+            const endDate = readDateField('travelEnd');
+
+            if (!destination) {
+                alert('❌ Please enter a destination!');
+                return;
+            }
+            if (!startDate || !endDate) {
+                alert('❌ Please select both start and end dates (BS).');
+                return;
+            }
+            if (bsDaysBetween(startDate, endDate) < 0) {
+                alert('❌ The end date cannot be before the start date.');
+                return;
+            }
+
             const travel = {
-                id: Date.now(),
-                destination: document.getElementById('travelDest').value,
-                startDate: {
-                    year: parseInt(document.getElementById('travelStartYear').value),
-                    month: parseInt(document.getElementById('travelStartMonth').value),
-                    day: parseInt(document.getElementById('travelStartDay').value)
-                },
-                endDate: {
-                    year: parseInt(document.getElementById('travelEndYear').value),
-                    month: parseInt(document.getElementById('travelEndMonth').value),
-                    day: parseInt(document.getElementById('travelEndDay').value)
-                },
+                id: generateId(),
+                destination: destination,
+                startDate: startDate,
+                endDate: endDate,
                 budget: parseFloat(document.getElementById('travelBudget').value) || null,
                 notes: document.getElementById('travelNotes').value
             };
-            
+
             appData.travels.push(travel);
             saveData();
             showTravelPlanner();
@@ -3701,11 +4828,7 @@
                     </div>
                     <div class="form-group">
                         <label>Date (BS)</label>
-                        <div style="display:flex; gap:8px;">
-                            <input type="number" id="giftYear" placeholder="Year" style="flex:1;">
-                            <input type="number" id="giftMonth" placeholder="Month" style="flex:1;">
-                            <input type="number" id="giftDay" placeholder="Day" style="flex:1;">
-                        </div>
+                        <div id="giftPicker"></div>
                     </div>
                     <div class="form-group">
                         <label>Gift Idea</label>
@@ -3722,7 +4845,7 @@
                 <div class="item-list" id="giftsList">
                     ${appData.gifts.length === 0 ? '<div class="empty-state">No gift reminders</div>' : 
                       appData.gifts.map(g => {
-                          const today = adToBs(new Date());
+                          const today = todayBS();
                           const daysUntil = calculateDaysUntil(today, g.date);
                           return `
                             <div class="item-card" style="border-left-color:var(--warning-color);">
@@ -3742,23 +4865,33 @@
                 </div>
             `;
             
+            mountBsDatePicker('giftPicker', null, false);
+            mountDatePickersIn(document.getElementById('plannerContent'));
             document.getElementById('plannerModal').classList.add('active');
         }
 
         function addGift() {
+            const person = document.getElementById('giftPerson').value;
+            const date = readDateField('gift');
+
+            if (!person) {
+                alert('❌ Please enter the person\'s name!');
+                return;
+            }
+            if (!date) {
+                alert('❌ Please select the occasion date (BS).');
+                return;
+            }
+
             const gift = {
-                id: Date.now(),
-                person: document.getElementById('giftPerson').value,
+                id: generateId(),
+                person: person,
                 occasion: document.getElementById('giftOccasion').value,
-                date: {
-                    year: parseInt(document.getElementById('giftYear').value),
-                    month: parseInt(document.getElementById('giftMonth').value),
-                    day: parseInt(document.getElementById('giftDay').value)
-                },
+                date: date,
                 giftIdea: document.getElementById('giftIdea').value,
                 budget: parseFloat(document.getElementById('giftBudget').value) || null
             };
-            
+
             appData.gifts.push(gift);
             saveData();
             showGiftsManager();
@@ -3774,6 +4907,176 @@
 
         function closePlannerModal() {
             document.getElementById('plannerModal').classList.remove('active');
+        }
+
+        // ============================================
+        // SECTION 18b: BS <-> AD CONVERTER
+        // ============================================
+
+        function showConverter() {
+            document.getElementById('converterModal').classList.add('active');
+            mountBsDatePicker('converterBsPicker', todayBS(), false);
+            document.getElementById('converterResult').innerHTML = '';
+            swapConverterMode();
+        }
+
+        function closeConverterModal() {
+            document.getElementById('converterModal').classList.remove('active');
+        }
+
+        function swapConverterMode() {
+            const mode = document.getElementById('converterMode').value;
+            document.getElementById('converterBsGroup').classList.toggle('hidden', mode !== 'bs2ad');
+            document.getElementById('converterAdGroup').classList.toggle('hidden', mode !== 'ad2bs');
+            document.getElementById('converterResult').innerHTML = '';
+        }
+
+        function runConversion() {
+            const mode = document.getElementById('converterMode').value;
+            const result = document.getElementById('converterResult');
+
+            if (mode === 'bs2ad') {
+                const bs = readBsPickerFrom(document.getElementById('converterBsPicker'));
+                if (!bs) {
+                    result.innerHTML = '<div class="empty-state">Please pick a BS date.</div>';
+                    return;
+                }
+                const ad = safeBsToAd(bs);
+                result.innerHTML = `
+                    <div class="item-card" style="border-left-color:var(--success-color);">
+                        <div class="item-title">${nepaliMonthsEng[bs.month - 1]} ${bs.day}, ${bs.year} BS</div>
+                        <div class="item-description">${nepaliDays[ad.getDay()]} — ${nepaliMonths[bs.month - 1]} ${toNepaliNumber(bs.day)}, ${toNepaliNumber(bs.year)}</div>
+                        <div class="item-description" style="font-size:18px; font-weight:bold; color:var(--secondary-color);">
+                            = ${ad.getFullYear()}-${String(ad.getMonth() + 1).padStart(2, '0')}-${String(ad.getDate()).padStart(2, '0')} AD
+                        </div>
+                        <div class="item-description">${ad.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</div>
+                    </div>`;
+            } else {
+                const raw = document.getElementById('converterAdInput').value;
+                if (!raw) {
+                    result.innerHTML = '<div class="empty-state">Please pick an AD date.</div>';
+                    return;
+                }
+                const parts = raw.split('-').map(Number);
+                const adDate = new Date(parts[0], parts[1] - 1, parts[2]);
+                let bs;
+                try {
+                    bs = adToBs(adDate);
+                } catch (error) {
+                    result.innerHTML = '<div class="empty-state">' + escapeHtml(error.message) + '</div>';
+                    return;
+                }
+                result.innerHTML = `
+                    <div class="item-card" style="border-left-color:var(--success-color);">
+                        <div class="item-title">${raw} AD</div>
+                        <div class="item-description">${adDate.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</div>
+                        <div class="item-description" style="font-size:18px; font-weight:bold; color:var(--secondary-color);">
+                            = ${bs.year}-${String(bs.month).padStart(2, '0')}-${String(bs.day).padStart(2, '0')} BS
+                        </div>
+                        <div class="item-description">${nepaliDays[adDate.getDay()]} — ${nepaliMonths[bs.month - 1]} ${toNepaliNumber(bs.day)}, ${toNepaliNumber(bs.year)}</div>
+                    </div>`;
+            }
+        }
+
+        // ============================================
+        // SECTION 18c: AGE CALCULATOR
+        // ============================================
+
+        function showAgeCalculator() {
+            document.getElementById('ageModal').classList.add('active');
+            // Always start from a clean slate, otherwise a previous birth date
+            // silently leaks into the next calculation.
+            const adInput = document.getElementById('ageAdInput');
+            if (adInput) adInput.value = '';
+            const calendarSelect = document.getElementById('ageInputCalendar');
+            if (calendarSelect) calendarSelect.value = 'bs';
+            const asOfSelect = document.getElementById('ageAsOfMode');
+            if (asOfSelect) asOfSelect.value = 'today';
+
+            mountBsDatePicker('ageBsPicker', null, false);
+            mountBsDatePicker('ageAsOfPicker', todayBS(), false);
+            document.getElementById('ageResult').innerHTML = '';
+            toggleAgeInputs();
+            toggleAgeAsOf();
+        }
+
+        function closeAgeModal() {
+            document.getElementById('ageModal').classList.remove('active');
+        }
+
+        function toggleAgeInputs() {
+            const calendar = document.getElementById('ageInputCalendar').value;
+            document.getElementById('ageBsGroup').classList.toggle('hidden', calendar !== 'bs');
+            document.getElementById('ageAdGroup').classList.toggle('hidden', calendar !== 'ad');
+        }
+
+        function toggleAgeAsOf() {
+            const mode = document.getElementById('ageAsOfMode').value;
+            document.getElementById('ageAsOfGroup').classList.toggle('hidden', mode !== 'custom');
+        }
+
+        // Resolve the entered birth date to a BS date object, whatever input was used.
+        function resolveBirthDateBS() {
+            const calendar = document.getElementById('ageInputCalendar').value;
+            if (calendar === 'bs') {
+                return readBsPickerFrom(document.getElementById('ageBsPicker'));
+            }
+            const raw = document.getElementById('ageAdInput').value;
+            if (!raw) return null;
+            const parts = raw.split('-').map(Number);
+            const adDate = new Date(parts[0], parts[1] - 1, parts[2]);
+            try {
+                return adToBs(adDate);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function runAgeCalculation() {
+            const result = document.getElementById('ageResult');
+            const birthBs = resolveBirthDateBS();
+
+            if (!birthBs) {
+                result.innerHTML = '<div class="empty-state">Please enter a valid birth date.</div>';
+                return;
+            }
+
+            const asOfMode = document.getElementById('ageAsOfMode').value;
+            let asOf = todayBS();
+            if (asOfMode === 'custom') {
+                const picked = readBsPickerFrom(document.getElementById('ageAsOfPicker'));
+                if (!picked) {
+                    result.innerHTML = '<div class="empty-state">Please pick the as-of date.</div>';
+                    return;
+                }
+                asOf = picked;
+            }
+
+            const totalDays = bsDaysBetween(birthBs, asOf);
+            if (totalDays < 0) {
+                result.innerHTML = '<div class="empty-state">The birth date is after the as-of date.</div>';
+                return;
+            }
+
+            const age = getAgeBS(birthBs, asOf);
+            const nextBirthdayDays = daysUntilNextBirthday(birthBs, asOf);
+            const birthAd = safeBsToAd(birthBs);
+
+            const approxMonths = age.years * 12 + age.months;
+
+            result.innerHTML = `
+                <div class="item-card" style="border-left-color:var(--primary-color);">
+                    <div class="item-title">Age: ${age.years} years, ${age.months} months, ${age.days} days</div>
+                    <div class="item-description">Born: ${nepaliMonthsEng[birthBs.month - 1]} ${birthBs.day}, ${birthBs.year} BS
+                        (${nepaliMonths[birthBs.month - 1]} ${toNepaliNumber(birthBs.day)}, ${toNepaliNumber(birthBs.year)})</div>
+                    ${birthAd ? `<div class="item-description">AD birth date: ${birthAd.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</div>` : ''}
+                    <div class="item-description">Total days lived: ${totalDays.toLocaleString()}</div>
+                    <div class="item-description">Approx. total months: ${approxMonths.toLocaleString()}</div>
+                    <div class="item-description">Approx. total weeks: ${Math.floor(totalDays / 7).toLocaleString()}</div>
+                    <div class="item-description">${nextBirthdayDays === 0
+                        ? '🎉 Happy birthday today!'
+                        : 'Next birthday in ' + nextBirthdayDays + ' day(s) — turning ' + (age.years + 1) + '.'}</div>
+                </div>`;
         }
 
         // ============================================
@@ -3798,12 +5101,34 @@
             document.getElementById('settingsModal').classList.remove('active');
         }
 
+        function showAbout() {
+            showSettings();
+            const sections = document.querySelectorAll('#settingsModal .settings-section');
+            const about = sections[sections.length - 1];
+            if (about && about.scrollIntoView) {
+                try {
+                    about.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                } catch (e) {
+                    /* older browsers: scrolling is cosmetic */
+                }
+            }
+        }
+
         function togglePinSetting() {
-            const enabled = document.getElementById('pinToggle').checked;
+            const toggle = document.getElementById('pinToggle');
             const setPinSection = document.getElementById('setPinSection');
-            
-            if (enabled) {
+
+            if (toggle.checked) {
                 setPinSection.classList.remove('hidden');
+                // A PIN is only active once a code exists. Previously the switch
+                // stayed "on" while nothing was saved, so the lock never appeared.
+                if (!appData.settings.pinCode) {
+                    setupPin();
+                    if (!appData.settings.pinCode) {
+                        toggle.checked = false;
+                        setPinSection.classList.add('hidden');
+                    }
+                }
             } else {
                 setPinSection.classList.add('hidden');
                 appData.settings.pinEnabled = false;
@@ -3815,8 +5140,9 @@
         function setupPin() {
             const pin = prompt('Enter a 4-digit PIN:');
             if (pin && pin.length === 4 && /^\d+$/.test(pin)) {
-                const confirm = prompt('Confirm PIN:');
-                if (pin === confirm) {
+                // Renamed: the old local `confirm` shadowed window.confirm.
+                const confirmation = prompt('Confirm PIN:');
+                if (pin === confirmation) {
                     appData.settings.pinEnabled = true;
                     appData.settings.pinCode = pin;
                     saveData();
@@ -3895,9 +5221,11 @@
         function filterSearch(filter) {
             searchFilter = filter;
             document.querySelectorAll('.filter-chip').forEach(chip => {
-                chip.classList.toggle('active', 
-                    chip.textContent.toLowerCase() === filter || 
-                    (filter === 'all' && chip.textContent === 'All'));
+                const label = chip.textContent.trim().toLowerCase();
+                chip.classList.toggle('active', label === filter ||
+                    (filter === 'all' && label === 'all') ||
+                    (filter === 'task' && label === 'tasks') ||
+                    (filter === 'note' && label === 'notes'));
             });
             performSearch();
         }
@@ -3917,7 +5245,7 @@
                          [searchFilter === 'task' ? 'tasks' : searchFilter === 'note' ? 'notes' : searchFilter];
             
             types.forEach(type => {
-                appData[type].forEach(item => {
+                (appData[type] || []).forEach(item => {
                     const searchText = (item.title || '') + ' ' + 
                                      (item.description || '') + ' ' + 
                                      (item.category || '') + ' ' + 
@@ -3975,32 +5303,45 @@
             alert('✅ Data exported successfully!');
         }
 
+        function csvCell(value) {
+            return '"' + String(value == null ? '' : value).replace(/"/g, '""') + '"';
+        }
+
+        function bsDateText(item) {
+            if (!item || !item.date) return '';
+            return item.date.year + '-' +
+                String(item.date.month).padStart(2, '0') + '-' +
+                String(item.date.day).padStart(2, '0');
+        }
+
         function exportCSV() {
-            let csv = 'Type,Date (BS),Title,Amount,Category,Description,Tags\n';
-            
+            let csv = 'Type,Date (BS),Title,Amount,Category,Description,Tags/Status\n';
+
             appData.income.forEach(item => {
-                const date = `${item.date.year}-${item.date.month}-${item.date.day}`;
-                const tags = item.tags ? item.tags.join(';') : '';
-                csv += `Income,"${date}","${item.description || ''}",${item.amount},"${item.category}","${item.description || ''}","${tags}"\n`;
+                csv += ['Income', bsDateText(item), item.description || '', num(item.amount),
+                        item.category || '', item.description || '', (item.tags || []).join(';')]
+                    .map(csvCell).join(',') + '\n';
             });
-            
+
             appData.expense.forEach(item => {
-                const date = `${item.date.year}-${item.date.month}-${item.date.day}`;
-                const tags = item.tags ? item.tags.join(';') : '';
-                csv += `Expense,"${date}","${item.description || ''}",${item.amount},"${item.category}","${item.description || ''}","${tags}"\n`;
+                csv += ['Expense', bsDateText(item), item.description || '', num(item.amount),
+                        item.category || '', item.description || '', (item.tags || []).join(';')]
+                    .map(csvCell).join(',') + '\n';
             });
-            
+
             appData.tasks.forEach(item => {
-                const date = `${item.date.year}-${item.date.month}-${item.date.day}`;
-                csv += `Task,"${date}","${item.title}",,"${item.priority}","${item.description || ''}",\n`;
+                csv += ['Task', bsDateText(item), item.title || '', '', item.priority || '',
+                        item.description || '', item.completed ? 'completed' : 'pending']
+                    .map(csvCell).join(',') + '\n';
             });
-            
+
             appData.notes.forEach(item => {
-                const date = `${item.date.year}-${item.date.month}-${item.date.day}`;
-                csv += `Note,"${date}","${item.title}",,,,"${item.content || ''}"\n`;
+                csv += ['Note', bsDateText(item), item.title || '', '', '', item.content || '', '']
+                    .map(csvCell).join(',') + '\n';
             });
-            
-            const blob = new Blob([csv], { type: 'text/csv' });
+
+            // BOM so Excel renders Devanagari correctly.
+            const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -4040,6 +5381,9 @@
         function manageHolidays() {
             closeSettings();
             document.getElementById('holidaysModal').classList.add('active');
+            mountBsDatePicker('holidayPicker', {
+                year: currentBsDate.year, month: currentBsDate.month, day: 1
+            }, false);
             loadHolidaysList();
         }
 
@@ -4071,12 +5415,21 @@
 
         function addHoliday() {
             const name = document.getElementById('holidayName').value;
-            const year = parseInt(document.getElementById('holidayYear').value) || currentBsDate.year;
-            const month = parseInt(document.getElementById('holidayMonth').value);
-            const day = parseInt(document.getElementById('holidayDay').value);
-            
-            if (!name || !month || !day) {
-                alert('❌ Please fill all fields!');
+            const picked = readDateField('holiday') || {
+                year: currentBsDate.year,
+                month: currentBsDate.month,
+                day: currentBsDate.day
+            };
+            const year = picked.year;
+            const month = picked.month;
+            const day = picked.day;
+
+            if (!name) {
+                alert('❌ Please enter the holiday name!');
+                return;
+            }
+            if (!isValidBsDate(year, month, day)) {
+                alert('❌ ' + year + '-' + month + '-' + day + ' is not a valid BS date.');
                 return;
             }
             
@@ -4088,8 +5441,7 @@
             governmentHolidays[year].sort((a, b) => a.month - b.month || a.day - b.day);
             
             document.getElementById('holidayName').value = '';
-            document.getElementById('holidayMonth').value = '';
-            document.getElementById('holidayDay').value = '';
+            mountBsDatePicker('holidayPicker', null, false);
             
             loadHolidaysList();
             renderCalendar();
@@ -4097,29 +5449,34 @@
         }
 
         function deleteHoliday(index) {
+            const year = currentBsDate.year;
+            if (!governmentHolidays[year]) return;
             if (confirm('Delete this holiday?')) {
-                governmentHolidays[currentBsDate.year].splice(index, 1);
+                governmentHolidays[year].splice(index, 1);
                 loadHolidaysList();
                 renderCalendar();
             }
         }
 
         function addYearData() {
-            const year = parseInt(document.getElementById('addYearInput').value);
-            if (!year || year < 2080 || year > 2100) {
-                alert('❌ Please enter a valid year (2080-2100)');
+            const year = parseInt(document.getElementById('addYearInput').value, 10);
+            if (!year || year < NEPALI_CALENDAR_MIN_YEAR || year > NEPALI_CALENDAR_MAX_YEAR) {
+                alert('❌ Please enter a valid year (' + NEPALI_CALENDAR_MIN_YEAR + '-' + NEPALI_CALENDAR_MAX_YEAR + ')');
                 return;
             }
-            
+
             if (nepaliCalendarData[year]) {
-                alert('ℹ️ Year data already exists!');
+                alert('ℹ️ Year data already exists for ' + year + '.');
+                document.getElementById('addYearInput').value = '';
                 return;
             }
-            
-            nepaliCalendarData[year] = [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30];
-            governmentHolidays[year] = [];
-            
-            alert(`✅ Year ${year} added successfully! You can now manage its holidays.`);
+
+            // Never invent month lengths: a guessed table silently shifts every
+            // date after it. Years inside the supported range but missing from the
+            // data must be added with verified patro values instead.
+            alert('❌ Calendar data for BS ' + year + ' is not available yet.\n\n' +
+                  'Month lengths come from the published Nepali patro and must be added ' +
+                  'from verified data — guessing them would make every date wrong.');
             document.getElementById('addYearInput').value = '';
         }
 
@@ -4161,22 +5518,34 @@
         
         function init() {
             console.log('🚀 Initializing Nepali Calendar 2082...');
-            
+
             loadData();
-            
+
             if (appData.settings.darkMode) {
                 document.body.classList.add('dark-mode');
             }
-            
+
             if (appData.settings.pinEnabled && appData.settings.pinCode) {
                 document.getElementById('pinScreen').classList.add('active');
             }
-            
-            runDailyTasks();
-            
-            currentBsDate = adToBs(new Date());
+
+            try {
+                runDailyTasks();
+            } catch (error) {
+                console.error('Daily tasks failed:', error);
+            }
+
+            currentBsDate = todayBS();
             renderCalendar();
-            
+
+            // An app left open across midnight used to keep showing yesterday.
+            document.addEventListener('visibilitychange', function () {
+                if (!document.hidden) {
+                    runDailyTasks();
+                    renderCalendar();
+                }
+            });
+
             console.log('✅ App initialized successfully!');
             
             if (!localStorage.getItem('hasVisited')) {
@@ -4191,87 +5560,131 @@
         // SECTION 27: EXPOSE FUNCTIONS TO WINDOW
         // ============================================
         
-        window.switchView = switchView;
-        window.previousPeriod = previousPeriod;
-        window.nextPeriod = nextPeriod;
-        window.goToToday = goToToday;
-        window.showSettings = showSettings;
-        window.closeSettings = closeSettings;
-        window.togglePinSetting = togglePinSetting;
-        window.setupPin = setupPin;
-        window.toggleSensitiveInfo = toggleSensitiveInfo;
-        window.toggleDarkMode = toggleDarkMode;
-        window.showSearch = showSearch;
-        window.closeSearch = closeSearch;
-        window.filterSearch = filterSearch;
-        window.performSearch = performSearch;
-        window.exportData = exportData;
-        window.importData = importData;
-        window.manageHolidays = manageHolidays;
-        window.closeHolidaysModal = closeHolidaysModal;
-        window.addHoliday = addHoliday;
-        window.deleteHoliday = deleteHoliday;
-        window.addYearData = addYearData;
-        window.showRecurringModal = showRecurringModal;
-        window.closeRecurringModal = closeRecurringModal;
-        window.addRecurring = addRecurring;
-        window.deleteRecurring = deleteRecurring;
-        window.toggleRecurring = toggleRecurring;
-        window.showBudgetModal = showBudgetModal;
-        window.closeBudgetModal = closeBudgetModal;
-        window.addBudget = addBudget;
-        window.deleteBudget = deleteBudget;
-        window.showHabitModal = showHabitModal;
-        window.closeHabitModal = closeHabitModal;
-        window.addHabit = addHabit;
-        window.deleteHabit = deleteHabit;
-        window.toggleHabit = toggleHabit;
-        window.showBillModal = showBillModal;
-        window.closeBillModal = closeBillModal;
-        window.addBill = addBill;
-        window.deleteBill = deleteBill;
-        window.markBillPaid = markBillPaid;
-        window.showTemplatesModal = showTemplatesModal;
-        window.closeTemplatesModal = closeTemplatesModal;
-        window.createTemplate = createTemplate;
-        window.deleteTemplate = deleteTemplate;
-        window.useTemplate = useTemplate;
-        window.showDashboard = showDashboard;
-        window.closeDashboardModal = closeDashboardModal;
-        window.showBirthdayModal = showBirthdayModal;
-        window.closeBirthdayModal = closeBirthdayModal;
-        window.addBirthday = addBirthday;
-        window.deleteBirthday = deleteBirthday;
-        window.showTravelPlanner = showTravelPlanner;
-        window.showGiftsManager = showGiftsManager;
-        window.addTravel = addTravel;
-        window.deleteTravel = deleteTravel;
-        window.addGift = addGift;
-        window.deleteGift = deleteGift;
-        window.closePlannerModal = closePlannerModal;
-        window.openDrawer = openDrawer;
-        window.closeDrawer = closeDrawer;
-        window.switchDrawerTab = switchDrawerTab;
-        window.addTag = addTag;
-        window.removeTag = removeTag;
-        window.handleReceiptUpload = handleReceiptUpload;
-        window.saveFinancial = saveFinancial;
-        window.saveTask = saveTask;
-        window.saveNote = saveNote;
-        window.toggleFab = toggleFab;
-        window.quickAdd = quickAdd;
-        window.switchBottomNav = switchBottomNav;
-        window.enterPin = enterPin;
-        window.clearPin = clearPin;
-        window.deleteItemFromCard = deleteItemFromCard;
-        window.toggleTaskComplete = toggleTaskComplete;
-        window.renderCalendar = renderCalendar;
+        // Exposing handlers one by one used to be all-or-nothing: one missing
+        // function threw here and every later assignment (and init) never ran.
+        function exposeToWindow(map) {
+            Object.keys(map).forEach(function (name) {
+                if (typeof map[name] === 'function') {
+                    window[name] = map[name];
+                } else {
+                    console.warn('Handler not available:', name);
+                }
+            });
+        }
 
+        exposeToWindow({
+            switchView: switchView,
+            previousPeriod: previousPeriod,
+            nextPeriod: nextPeriod,
+            goToToday: goToToday,
+            showSettings: showSettings,
+            showAbout: showAbout,
+            closeSettings: closeSettings,
+            showConverter: showConverter,
+            closeConverterModal: closeConverterModal,
+            swapConverterMode: swapConverterMode,
+            runConversion: runConversion,
+            showAgeCalculator: showAgeCalculator,
+            closeAgeModal: closeAgeModal,
+            toggleAgeInputs: toggleAgeInputs,
+            toggleAgeAsOf: toggleAgeAsOf,
+            runAgeCalculation: runAgeCalculation,
+            adToBs: adToBs,
+            bsToAd: bsToAd,
+            runDailyTasks: runDailyTasks,
+            processRecurringTransactions: processRecurringTransactions,
+            getAgeBS: getAgeBS,
+            todayBS: todayBS,
+            toggleBsPicker: toggleBsPicker,
+            bsPickerNav: bsPickerNav,
+            bsPickerSetView: bsPickerSetView,
+            bsPickerPick: bsPickerPick,
+            bsPickerClear: bsPickerClear,
+            togglePinSetting: togglePinSetting,
+            setupPin: setupPin,
+            toggleSensitiveInfo: toggleSensitiveInfo,
+            toggleDarkMode: toggleDarkMode,
+            showSearch: showSearch,
+            closeSearch: closeSearch,
+            filterSearch: filterSearch,
+            performSearch: performSearch,
+            exportData: exportData,
+            importData: importData,
+            manageHolidays: manageHolidays,
+            closeHolidaysModal: closeHolidaysModal,
+            addHoliday: addHoliday,
+            deleteHoliday: deleteHoliday,
+            addYearData: addYearData,
+            showRecurringModal: showRecurringModal,
+            closeRecurringModal: closeRecurringModal,
+            addRecurring: addRecurring,
+            deleteRecurring: deleteRecurring,
+            toggleRecurring: toggleRecurring,
+            showBudgetModal: showBudgetModal,
+            closeBudgetModal: closeBudgetModal,
+            addBudget: addBudget,
+            deleteBudget: deleteBudget,
+            showHabitModal: showHabitModal,
+            closeHabitModal: closeHabitModal,
+            addHabit: addHabit,
+            deleteHabit: deleteHabit,
+            toggleHabit: toggleHabit,
+            showBillModal: showBillModal,
+            closeBillModal: closeBillModal,
+            addBill: addBill,
+            deleteBill: deleteBill,
+            markBillPaid: markBillPaid,
+            showTemplatesModal: showTemplatesModal,
+            closeTemplatesModal: closeTemplatesModal,
+            createTemplate: createTemplate,
+            deleteTemplate: deleteTemplate,
+            useTemplate: useTemplate,
+            showDashboard: showDashboard,
+            closeDashboardModal: closeDashboardModal,
+            showBirthdayModal: showBirthdayModal,
+            closeBirthdayModal: closeBirthdayModal,
+            addBirthday: addBirthday,
+            deleteBirthday: deleteBirthday,
+            showTravelPlanner: showTravelPlanner,
+            showGiftsManager: showGiftsManager,
+            addTravel: addTravel,
+            deleteTravel: deleteTravel,
+            addGift: addGift,
+            deleteGift: deleteGift,
+            closePlannerModal: closePlannerModal,
+            openDrawer: openDrawer,
+            closeDrawer: closeDrawer,
+            switchDrawerTab: switchDrawerTab,
+            addTag: addTag,
+            removeTag: removeTag,
+            handleReceiptUpload: handleReceiptUpload,
+            saveFinancial: saveFinancial,
+            saveTask: saveTask,
+            saveNote: saveNote,
+            toggleFab: toggleFab,
+            quickAdd: quickAdd,
+            switchBottomNav: switchBottomNav,
+            enterPin: enterPin,
+            clearPin: clearPin,
+            deleteItemFromCard: deleteItemFromCard,
+            toggleTaskComplete: toggleTaskComplete,
+            renderCalendar: renderCalendar
+        });
         // ============================================
         // SECTION 28: EVENT LISTENERS
         // ============================================
         
         document.addEventListener('DOMContentLoaded', init);
+
+        // PWA: register the service worker (it existed but was never registered,
+        // so offline mode and install never worked).
+        if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register('sw.js').catch(function (error) {
+                    console.warn('Service worker registration failed:', error);
+                });
+            });
+        }
         
         // Keyboard shortcuts
         document.addEventListener('keydown', function(e) {
